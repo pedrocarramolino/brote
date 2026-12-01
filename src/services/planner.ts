@@ -102,10 +102,10 @@ function recentUse(data: AppData, monday: ISODate): Map<string, number> {
   return out;
 }
 
-/** Recetas usadas hace 5–10 semanas: se pueden «recuperar» sin que parezca el mismo plan. */
-function olderUse(data: AppData, monday: ISODate): Set<string> {
-  const out = new Set<string>();
-  for (let w = ROTATION_WEEKS + 1; w <= 10; w++) for (const m of data.plan[addDays(monday, -7 * w)] ?? []) if (m.recipeId) out.add(m.recipeId);
+/** Veces que se usó cada receta hace 5–12 semanas: favorece las que hace tiempo que no salen (variedad). */
+function olderUse(data: AppData, monday: ISODate): Map<string, number> {
+  const out = new Map<string, number>();
+  for (let w = ROTATION_WEEKS + 1; w <= 12; w++) for (const m of data.plan[addDays(monday, -7 * w)] ?? []) if (m.recipeId && !m.free) out.set(m.recipeId, (out.get(m.recipeId) ?? 0) + 1);
   return out;
 }
 
@@ -255,7 +255,7 @@ export function generateWeek(data: AppData, monday: ISODate, opts: GenerateOptio
         if (todayIds.has(r.id)) score -= 200;
         // rotación de 4 semanas y recuperación de recetas antiguas
         if (recent.has(r.id)) score -= 40 + (recent.get(r.id) ?? 0) * 10; // 4 semanas: pesa más que el ajuste fino de calorías
-        if (!recent.has(r.id) && older.has(r.id)) score += 2;
+        if (!recent.has(r.id)) score += older.has(r.id) ? 0 : 5; // variedad a lo largo del año
         if (notWanted.has(r.id)) score -= 8;
         if (opts.avoid?.has(r.id)) score -= 60;
         // categoría propia de la franja (un postre no sustituye a una merienda salvo que encaje)

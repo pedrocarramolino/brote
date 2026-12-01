@@ -8,6 +8,11 @@ import { MEDIA_MANANA_V5, MERIENDAS_V5, POSTRES_V5, SNACKS_V5 } from '../src/dat
 import { COMIDAS_V5 } from '../src/data/recipeLibrary/v5/comidas';
 import { CENAS_V5 } from '../src/data/recipeLibrary/v5/cenas';
 import { GNOCCHI_CENA, GNOCCHI_COMIDA } from '../src/data/recipeLibrary/v5/gnocchi';
+import { COMIDAS_V6 } from '../src/data/recipeLibrary/v6/comidas';
+import { CENAS_V6 } from '../src/data/recipeLibrary/v6/cenas';
+import { CENAS_VEG_V6, COMIDAS_VEG_V6 } from '../src/data/recipeLibrary/v6/vegetarianas';
+import { RETIRED_IDS } from '../src/data/recipeLibrary/retired';
+import { getRecipe } from '../src/services/catalog';
 import CURATED from '../src/data/foodDb/curated.json';
 import { starchGrams, vegGrams } from '../src/data/recipeLibrary/mediterranean';
 import { equivalencesFor, familyOf } from '../src/services/equivalences';
@@ -283,6 +288,45 @@ simulate('sin pescado ni lactosa, 30 min', { allergies: ['pescado', 'marisco', '
   const used = new Set(RECIPE_LIBRARY.flatMap((r) => r.ingredients.filter((i) => i.amount >= 40).map((i) => i.foodId)));
   const without = [...used].filter((id) => !covered.has(id));
   console.log(`  Ingredientes principales con equivalencias: ${used.size - without.length} de ${used.size}${without.length ? ` (sin familia: ${without.slice(0, 12).join(', ')}…)` : ''}`);
+}
+
+// ---------------------------------------------------------------------------
+// Cocina española de diario (v6) y recetas retiradas por no tener sentido
+{
+  const v6 = [...COMIDAS_V6, ...CENAS_V6, ...COMIDAS_VEG_V6, ...CENAS_VEG_V6];
+  const cucharaCena = [...CENAS_V6, ...CENAS_VEG_V6].filter((r) => /^(veg-)?(caldo|sopa|crema|gazpacho|salmorejo|vichyssoise)/.test(r.id.slice(3)));
+  const notSpanish = v6.filter((r) => r.cuisine !== 'espanola').map((r) => r.id);
+  const leaked = RECIPE_LIBRARY.filter((r) => RETIRED_IDS.has(r.id)).map((r) => r.id);
+  const unresolved = [...RETIRED_IDS].filter((id) => !getRecipe({ customRecipes: [] }, id));
+  // un año de menús: nunca se propone una receta retirada; peso de la cocina española y mediterránea
+  const d = createUserData(baseProfile({ name: 'España' }));
+  d.plan = {};
+  let monday = startOfWeek('2026-01-05');
+  let proposedRetired = 0;
+  let mains = 0;
+  let local = 0;
+  const v6Used = new Set<string>();
+  for (let w = 0; w < 52; w++, monday = addDays(monday, 7)) {
+    const week = generateWeek(d, monday);
+    d.plan[monday] = week;
+    for (const m of week) {
+      if (RETIRED_IDS.has(m.recipeId ?? '')) proposedRetired++;
+      if (m.slot !== 'comida' && m.slot !== 'cena') continue;
+      const r = getRecipe(d, m.recipeId)!;
+      mains++;
+      if (r.cuisine === 'espanola' || r.cuisine === 'mediterranea') local++;
+      if (r.id.startsWith('es-')) v6Used.add(r.id);
+    }
+  }
+  console.log(`\nCocina española de diario: ${v6.length} recetas nuevas (${COMIDAS_V6.length + COMIDAS_VEG_V6.length} comidas, ${CENAS_V6.length + CENAS_VEG_V6.length} cenas, ${COMIDAS_VEG_V6.length + CENAS_VEG_V6.length} vegetarianas sin gluten, ${cucharaCena.length} caldos, sopas y cremas) · retiradas ${RETIRED_IDS.size} · en un año de menús: ${Math.round((local / mains) * 100)} % de comidas y cenas españolas o mediterráneas, ${v6Used.size} recetas nuevas usadas, ${proposedRetired} retiradas propuestas`);
+  if (v6.length < 120) problems.push(`Se esperaban al menos 120 recetas españolas nuevas y hay ${v6.length}`);
+  if (cucharaCena.length < 12) problems.push(`Pocas cenas de caldo, sopa o crema (${cucharaCena.length})`);
+  if (notSpanish.length) problems.push(`Recetas v6 que no son de cocina española: ${notSpanish.join(', ')}`);
+  if (leaked.length) problems.push(`Recetas retiradas en la biblioteca activa: ${leaked.join(', ')}`);
+  if (unresolved.length) problems.push(`Recetas retiradas que ya no se pueden abrir: ${unresolved.join(', ')}`);
+  if (proposedRetired) problems.push(`El planificador propuso ${proposedRetired} recetas retiradas`);
+  if (local / mains < 0.75) problems.push(`Solo el ${Math.round((local / mains) * 100)} % de comidas y cenas son españolas o mediterráneas`);
+  if (v6Used.size < v6.length * 0.5) problems.push(`Se usan pocas recetas españolas nuevas en un año (${v6Used.size})`);
 }
 
 if (RECIPE_LIBRARY.length < 500) problems.push(`Solo hay ${RECIPE_LIBRARY.length} recetas (mínimo 500)`);

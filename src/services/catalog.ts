@@ -1,5 +1,5 @@
 import { BASE_FOODS, GENERIC_ALIAS, OFFICIAL_FOODS } from '../data/foods';
-import { RECIPE_LIBRARY as BASE_RECIPES } from '../data/recipeLibrary';
+import { RECIPE_LIBRARY as BASE_RECIPES, RETIRED_RECIPES } from '../data/recipeLibrary';
 import type { AppData, Food, MealSlot, Recipe } from '../types';
 
 export const SLOT_META: Record<MealSlot, { label: string; short: string; time: string }> = {
@@ -13,7 +13,8 @@ export const SLOT_META: Record<MealSlot, { label: string; short: string; time: s
 export const ALL_SLOTS: MealSlot[] = ['desayuno', 'mediamanana', 'comida', 'merienda', 'cena'];
 
 const baseFoodMap = new Map([...BASE_FOODS, ...OFFICIAL_FOODS].map((f) => [f.id, f]));
-const baseRecipeMap = new Map(BASE_RECIPES.map((r) => [r.id, r]));
+// las retiradas siguen resolviéndose para los menús y el historial que ya las usan
+const baseRecipeMap = new Map([...BASE_RECIPES, ...RETIRED_RECIPES].map((r) => [r.id, r]));
 
 export function getFood(data: Pick<AppData, 'customFoods'>, id: string): Food | undefined {
   return baseFoodMap.get(GENERIC_ALIAS[id] ?? id) ?? data.customFoods.find((f) => f.id === id);

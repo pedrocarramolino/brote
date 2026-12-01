@@ -3,6 +3,7 @@ import { BASE_FOODS } from '../foods';
 import { LEGACY_RECIPES } from '../recipes';
 import { finalize } from './build';
 import { mediterraneanMeal } from './mediterranean';
+import { RETIRED_IDS } from './retired';
 import { DESAYUNOS } from './desayunos';
 import { COMIDAS } from './comidas';
 import { CENAS } from './cenas';
@@ -19,6 +20,9 @@ import { DESAYUNOS_V5 } from './v5/desayunos';
 import { MEDIA_MANANA_V5, MERIENDAS_V5, POSTRES_V5, SNACKS_V5 } from './v5/ligeras';
 import { COMIDAS_V5 } from './v5/comidas';
 import { CENAS_V5 } from './v5/cenas';
+import { COMIDAS_V6 } from './v6/comidas';
+import { CENAS_V6 } from './v6/cenas';
+import { CENAS_VEG_V6, COMIDAS_VEG_V6 } from './v6/vegetarianas';
 
 const foods = new Map(BASE_FOODS.map((f) => [f.id, f]));
 
@@ -43,29 +47,42 @@ function autoTags(r: Recipe): RecipeTag[] {
   return [...tags];
 }
 
-export const RECIPE_LIBRARY: Recipe[] = [
+/** Todas las recetas, incluidas las retiradas (para menús e historial antiguos). */
+const ALL_RECIPES: Recipe[] = [
   ...LEGACY_RECIPES, ...DESAYUNOS, ...MEDIA_MANANA, ...COMIDAS, ...MERIENDAS, ...CENAS, ...SNACKS, ...POSTRES,
   ...DESAYUNOS_V3, ...MEDIA_MANANA_V3, ...COMIDAS_V3, ...MERIENDAS_V3, ...CENAS_V3, ...SNACKS_V3, ...POSTRES_V3,
   ...DESAYUNOS_V4, ...MEDIA_MANANA_V4, ...COMIDAS_V4, ...HAMBURGUESAS_COMIDA, ...MERIENDAS_V4, ...CENAS_V4, ...HAMBURGUESAS_CENA,
-  ...GNOCCHI_COMIDA, ...GNOCCHI_CENA, ...DESAYUNOS_V5, ...MEDIA_MANANA_V5, ...COMIDAS_V5, ...MERIENDAS_V5, ...CENAS_V5, ...SNACKS_V5, ...POSTRES_V5, ...SNACKS_V4, ...POSTRES_V4,
+  ...COMIDAS_V6, ...CENAS_V6, ...COMIDAS_VEG_V6, ...CENAS_VEG_V6, ...GNOCCHI_COMIDA, ...GNOCCHI_CENA, ...DESAYUNOS_V5, ...MEDIA_MANANA_V5, ...COMIDAS_V5, ...MERIENDAS_V5, ...CENAS_V5, ...SNACKS_V5, ...POSTRES_V5, ...SNACKS_V4, ...POSTRES_V4,
 ]
   .map(finalize)
   .map(mediterraneanMeal)
   .map((r) => ({ ...r, tags: autoTags(r) }));
+
+/** Biblioteca activa: lo que se propone, se busca y se muestra. */
+export const RECIPE_LIBRARY: Recipe[] = ALL_RECIPES.filter((r) => !RETIRED_IDS.has(r.id));
+/** Recetas retiradas: solo para resolver menús y registros antiguos que las usan. */
+export const RETIRED_RECIPES: Recipe[] = ALL_RECIPES.filter((r) => RETIRED_IDS.has(r.id));
 
 // Comprobaciones de integridad al cargar (fallan en desarrollo si hay datos incoherentes)
 {
   const ids = new Set<string>();
   const names = new Set<string>();
   const titles = new Set<string>();
-  for (const r of RECIPE_LIBRARY) {
-    if (ids.has(r.id)) throw new Error(`Receta duplicada: ${r.id}`);
+  const errors: string[] = [];
+  for (const r of ALL_RECIPES) {
+    if (ids.has(r.id)) errors.push(`Receta duplicada: ${r.id}`);
     const n = r.name.toLowerCase();
-    if (names.has(n)) throw new Error(`Nombre de receta duplicado: ${r.name}`);
+    if (names.has(n)) errors.push(`Nombre de receta duplicado: ${r.name} (${r.id})`);
     const t = (r.title ?? '').toLowerCase();
-    if (titles.has(t)) throw new Error(`Nombre comercial duplicado: ${r.title}`);
+    if (titles.has(t)) errors.push(`Nombre comercial duplicado: ${r.title} (${r.id})`);
     ids.add(r.id);
     names.add(n);
     titles.add(t);
   }
+  if (errors.length) throw new Error(errors.join('\n'));
+}
+
+{
+  const missing = [...RETIRED_IDS].filter((id) => !ALL_RECIPES.some((r) => r.id === id));
+  if (missing.length) throw new Error(`Recetas retiradas que no existen: ${missing.join(', ')}`);
 }
