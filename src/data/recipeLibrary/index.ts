@@ -24,6 +24,7 @@ import { COMIDAS_V6 } from './v6/comidas';
 import { CENAS_V6 } from './v6/cenas';
 import { CENAS_VEG_V6, COMIDAS_VEG_V6 } from './v6/vegetarianas';
 import { DESAYUNOS_V6 } from './v6/desayunos';
+import { CENAS_LIGERAS_V6 } from './v6/cenasLigeras';
 
 const foods = new Map(BASE_FOODS.map((f) => [f.id, f]));
 
@@ -53,7 +54,7 @@ const ALL_RECIPES: Recipe[] = [
   ...LEGACY_RECIPES, ...DESAYUNOS, ...MEDIA_MANANA, ...COMIDAS, ...MERIENDAS, ...CENAS, ...SNACKS, ...POSTRES,
   ...DESAYUNOS_V3, ...MEDIA_MANANA_V3, ...COMIDAS_V3, ...MERIENDAS_V3, ...CENAS_V3, ...SNACKS_V3, ...POSTRES_V3,
   ...DESAYUNOS_V4, ...MEDIA_MANANA_V4, ...COMIDAS_V4, ...HAMBURGUESAS_COMIDA, ...MERIENDAS_V4, ...CENAS_V4, ...HAMBURGUESAS_CENA,
-  ...DESAYUNOS_V6, ...COMIDAS_V6, ...CENAS_V6, ...COMIDAS_VEG_V6, ...CENAS_VEG_V6, ...GNOCCHI_COMIDA, ...GNOCCHI_CENA, ...DESAYUNOS_V5, ...MEDIA_MANANA_V5, ...COMIDAS_V5, ...MERIENDAS_V5, ...CENAS_V5, ...SNACKS_V5, ...POSTRES_V5, ...SNACKS_V4, ...POSTRES_V4,
+  ...DESAYUNOS_V6, ...COMIDAS_V6, ...CENAS_V6, ...COMIDAS_VEG_V6, ...CENAS_VEG_V6, ...CENAS_LIGERAS_V6, ...GNOCCHI_COMIDA, ...GNOCCHI_CENA, ...DESAYUNOS_V5, ...MEDIA_MANANA_V5, ...COMIDAS_V5, ...MERIENDAS_V5, ...CENAS_V5, ...SNACKS_V5, ...POSTRES_V5, ...SNACKS_V4, ...POSTRES_V4,
 ]
   .map(finalize)
   .map(mediterraneanMeal)

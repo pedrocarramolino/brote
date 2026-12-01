@@ -13,6 +13,7 @@ import { CENAS_V6 } from '../src/data/recipeLibrary/v6/cenas';
 import { CENAS_VEG_V6, COMIDAS_VEG_V6 } from '../src/data/recipeLibrary/v6/vegetarianas';
 import { RETIRED_IDS, SLOT_OVERRIDE } from '../src/data/recipeLibrary/retired';
 import { DESAYUNOS_V6 } from '../src/data/recipeLibrary/v6/desayunos';
+import { CENAS_LIGERAS_V6 } from '../src/data/recipeLibrary/v6/cenasLigeras';
 import { getRecipe } from '../src/services/catalog';
 import CURATED from '../src/data/foodDb/curated.json';
 import { starchGrams, vegGrams } from '../src/data/recipeLibrary/mediterranean';
@@ -294,8 +295,8 @@ simulate('sin pescado ni lactosa, 30 min', { allergies: ['pescado', 'marisco', '
 // ---------------------------------------------------------------------------
 // Cocina española de diario (v6) y recetas retiradas por no tener sentido
 {
-  const v6 = [...COMIDAS_V6, ...CENAS_V6, ...COMIDAS_VEG_V6, ...CENAS_VEG_V6];
-  const cucharaCena = [...CENAS_V6, ...CENAS_VEG_V6].filter((r) => /^(veg-)?(caldo|sopa|crema|gazpacho|salmorejo|vichyssoise)/.test(r.id.slice(3)));
+  const v6 = [...COMIDAS_V6, ...CENAS_V6, ...COMIDAS_VEG_V6, ...CENAS_VEG_V6, ...CENAS_LIGERAS_V6];
+  const cucharaCena = [...CENAS_V6, ...CENAS_VEG_V6, ...CENAS_LIGERAS_V6].filter((r) => /^(veg-|cl-)?(caldo|sopa|crema|gazpacho|salmorejo|vichyssoise)/.test(r.id.slice(3)));
   const notSpanish = v6.filter((r) => r.cuisine !== 'espanola').map((r) => r.id);
   const leaked = RECIPE_LIBRARY.filter((r) => RETIRED_IDS.has(r.id)).map((r) => r.id);
   const unresolved = [...RETIRED_IDS].filter((id) => !getRecipe({ customRecipes: [] }, id));
@@ -319,7 +320,7 @@ simulate('sin pescado ni lactosa, 30 min', { allergies: ['pescado', 'marisco', '
       if (r.id.startsWith('es-')) v6Used.add(r.id);
     }
   }
-  console.log(`\nCocina española de diario: ${v6.length} recetas nuevas (${COMIDAS_V6.length + COMIDAS_VEG_V6.length} comidas, ${CENAS_V6.length + CENAS_VEG_V6.length} cenas, ${COMIDAS_VEG_V6.length + CENAS_VEG_V6.length} vegetarianas sin gluten, ${cucharaCena.length} caldos, sopas y cremas) · retiradas ${RETIRED_IDS.size} · en un año de menús: ${Math.round((local / mains) * 100)} % de comidas y cenas españolas o mediterráneas, ${v6Used.size} recetas nuevas usadas, ${proposedRetired} retiradas propuestas`);
+  console.log(`\nCocina española de diario: ${v6.length} recetas nuevas (${COMIDAS_V6.length + COMIDAS_VEG_V6.length} comidas, ${CENAS_V6.length + CENAS_VEG_V6.length + CENAS_LIGERAS_V6.length} cenas (${CENAS_LIGERAS_V6.length} ligeras), ${COMIDAS_VEG_V6.length + CENAS_VEG_V6.length} vegetarianas sin gluten, ${cucharaCena.length} caldos, sopas y cremas) · retiradas ${RETIRED_IDS.size} · en un año de menús: ${Math.round((local / mains) * 100)} % de comidas y cenas españolas o mediterráneas, ${v6Used.size} recetas nuevas usadas, ${proposedRetired} retiradas propuestas`);
   if (v6.length < 120) problems.push(`Se esperaban al menos 120 recetas españolas nuevas y hay ${v6.length}`);
   if (cucharaCena.length < 12) problems.push(`Pocas cenas de caldo, sopa o crema (${cucharaCena.length})`);
   if (notSpanish.length) problems.push(`Recetas v6 que no son de cocina española: ${notSpanish.join(', ')}`);
@@ -340,6 +341,19 @@ simulate('sin pescado ni lactosa, 30 min', { allergies: ['pescado', 'marisco', '
   console.log(`\nRevisión de franjas: ${RECIPE_LIBRARY.length} recetas activas por cocina ${JSON.stringify(byCuisine)} · ${Object.keys(SLOT_OVERRIDE).length} pasan del desayuno al almuerzo · ${DESAYUNOS_V6.length} desayunos sencillos (${glutenFreeBreakfasts} sin gluten)`);
   if (exotic.length) problems.push(`Desayunos, almuerzos o meriendas de cocina asiática o mexicana: ${exotic.join(', ')}`);
   if (movedAtBreakfast.length) problems.push(`Siguen en el desayuno: ${movedAtBreakfast.join(', ')}`);
+}
+
+// Cenas ligeras españolas: energía moderada, con verdura y proteína
+{
+  const kc = (id: string) => plannedMealNutrition(createUserData(baseProfile({ name: 'L' })), { id: 'x', date: '2026-01-05', slot: 'cena', recipeId: id, portion: 1, status: 'pendiente' }).macros!;
+  const vals = CENAS_LIGERAS_V6.map((r) => ({ id: r.id, ...kc(r.id), veg: vegGrams(RECIPE_LIBRARY.find((x) => x.id === r.id)!) }));
+  const heavy = vals.filter((v) => v.kcal > 480).map((v) => `${v.id} ${Math.round(v.kcal)}`);
+  const weak = vals.filter((v) => v.protein < 15 || v.veg < 60).map((v) => v.id);
+  const avg = vals.reduce((a, v) => a + v.kcal, 0) / vals.length;
+  console.log(`\nCenas ligeras: ${vals.length} recetas, ${Math.round(Math.min(...vals.map((v) => v.kcal)))}–${Math.round(Math.max(...vals.map((v) => v.kcal)))} kcal (media ${Math.round(avg)}), todas con verdura y proteína`);
+  if (vals.length < 40) problems.push(`Se esperaban al menos 40 cenas ligeras y hay ${vals.length}`);
+  if (heavy.length) problems.push(`Cenas «ligeras» con más de 480 kcal: ${heavy.join(', ')}`);
+  if (weak.length) problems.push(`Cenas ligeras sin verdura o con poca proteína: ${weak.join(', ')}`);
 }
 
 if (RECIPE_LIBRARY.length < 500) problems.push(`Solo hay ${RECIPE_LIBRARY.length} recetas (mínimo 500)`);
