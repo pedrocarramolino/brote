@@ -16,8 +16,61 @@
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <style>
+      /* Pantalla de carga: se ve antes de que llegue el JavaScript (la app la retira con un fundido). */
+      html { background: #f4f5f1; }
+      #splash {
+        --s-bg: #f4f5f1; --s-badge: #2f7d50; --s-leaf: #ffffff; --s-leaf2: #e4f1e8; --s-ink: #1a1d18; --s-soft: rgba(26, 29, 24, .55);
+        position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+        background: var(--s-bg); transition: opacity .35s ease, visibility .35s;
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        html { background: #000; }
+        #splash { --s-bg: #000; --s-badge: #5cb880; --s-leaf: #061e10; --s-leaf2: #0f3a22; --s-ink: #f2f3f0; --s-soft: rgba(242, 243, 240, .55); }
+      }
+      #splash.splash-out { opacity: 0; visibility: hidden; pointer-events: none; }
+      #splash.splash-out .splash-logo { transform: scale(1.08); transition: transform .35s ease; }
+      .splash-logo { width: 112px; height: 112px; overflow: visible; }
+      .splash-logo * { transform-box: fill-box; }
+      .s-badge { fill: var(--s-badge); transform-origin: 50% 50%; animation: s-pop .45s cubic-bezier(.34, 1.56, .64, 1) both; }
+      .s-seed { fill: var(--s-leaf); transform-origin: 50% 50%; animation: s-seed .5s ease .15s both; }
+      .s-stem { stroke: var(--s-leaf); stroke-dasharray: 21; stroke-dashoffset: 21; animation: s-grow .38s ease-out .32s forwards; }
+      .s-leaf-r { fill: var(--s-leaf); transform-origin: 0% 100%; animation: s-unfurl-r .45s cubic-bezier(.34, 1.56, .64, 1) .58s both; }
+      .s-leaf-l { fill: var(--s-leaf2); transform-origin: 100% 100%; animation: s-unfurl-l .45s cubic-bezier(.34, 1.56, .64, 1) .7s both; }
+      .s-plant { transform-box: view-box; transform-origin: 32px 50px; animation: s-sway 2.4s ease-in-out 1.15s infinite alternate; }
+      .splash-word { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; color: var(--s-ink); animation: s-rise .45s ease .75s both; }
+      .splash-hint { margin: 0; font-size: 14px; color: var(--s-soft); opacity: 0; animation: s-fade .4s ease 8s forwards; }
+      @keyframes s-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+      @keyframes s-seed { 0% { transform: translateY(-14px) scale(.6); opacity: 0; } 50% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: scale(.3); opacity: 0; } }
+      @keyframes s-grow { to { stroke-dashoffset: 0; } }
+      @keyframes s-unfurl-r { from { transform: scale(0) rotate(-35deg); } to { transform: scale(1) rotate(0); } }
+      @keyframes s-unfurl-l { from { transform: scale(0) rotate(35deg); } to { transform: scale(1) rotate(0); } }
+      @keyframes s-sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+      @keyframes s-rise { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+      @keyframes s-fade { to { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) {
+        #splash *, #splash { animation: none !important; transition: none !important; }
+        .s-stem { stroke-dashoffset: 0; }
+        .s-seed { opacity: 0; }
+        #splash .splash-hint { opacity: 0; animation: s-fade 0s linear 8s forwards !important; }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" role="status" aria-label="Cargando Brote">
+      <svg class="splash-logo" viewBox="0 0 64 64" aria-hidden="true">
+        <rect class="s-badge" width="64" height="64" rx="15" />
+        <circle class="s-seed" cx="32" cy="50" r="2.6" />
+        <g class="s-plant">
+          <path class="s-stem" d="M32 50V29" stroke-width="4" stroke-linecap="round" fill="none" />
+          <path class="s-leaf-r" d="M32 32c0-9 7-15 16-15 0 9-7 15-16 15Z" />
+          <path class="s-leaf-l" d="M32 36c0-7-5.5-12-13-12 0 7 5.5 12 13 12Z" />
+        </g>
+      </svg>
+      <p class="splash-word">Brote</p>
+      <p class="splash-hint">Está tardando más de lo normal… comprueba tu conexión.</p>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

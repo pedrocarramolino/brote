@@ -1,5 +1,6 @@
 import { AppShell } from './components/layout/AppShell';
-import { Logo } from './components/layout/Logo';
+import { useEffect } from 'react';
+import { hideSplash } from './lib/splash';
 import { useStore } from './store/AppStore';
 import { useHashRouter } from './lib/router';
 import { TodayPage } from './pages/Today';
@@ -16,13 +17,13 @@ export default function App() {
   const { data, ready, saveError, storageAvailable } = useStore();
   const { route, params } = useHashRouter();
 
-  if (!ready) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center" aria-busy="true" aria-label="Cargando">
-        <div className="anim-shimmer"><Logo size={56} /></div>
-      </div>
-    );
-  }
+  // la pantalla de carga (index.html) se retira cuando los datos están listos
+  useEffect(() => {
+    if (ready) hideSplash();
+  }, [ready]);
+
+  // mientras carga, la pantalla de carga del index.html queda por encima
+  if (!ready) return <div className="min-h-dvh" aria-busy="true" />;
 
   if (!data) return <Onboarding />;
 
