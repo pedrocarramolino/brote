@@ -241,7 +241,7 @@
   ]
  },
  "usda": {
-  "kept": 152,
+  "kept": 167,
   "warnings": [
    [
     169593,
@@ -256,14 +256,14 @@
   ]
  },
  "counts": {
-  "official": 1091,
-  "visibleOfficial": 1074
+  "official": 1106,
+  "visibleOfficial": 1089
  },
  "groups": {
   "Carnes": 116,
   "Verduras y hortalizas": 110,
+  "Pescados": 101,
   "Quesos": 93,
-  "Pescados": 86,
   "Lácteos": 80,
   "Bebidas": 76,
   "Cereales, pasta y arroz": 65,

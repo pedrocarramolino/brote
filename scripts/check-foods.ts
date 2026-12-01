@@ -13,6 +13,7 @@ import { migrateFoodDb } from '../src/services/history';
 import { dayTotals, ingredientsNutrition, mealIngredients, plannedMealNutrition } from '../src/services/nutrition';
 import { getFood } from '../src/services/catalog';
 import { fmtQty, qtyFromBase, qtyToBase } from '../src/features/meals/QuantityEditor';
+import { familyOf } from '../src/services/equivalences';
 
 const problems: string[] = [];
 const ok = (cond: boolean, msg: string, detail = '') => {
@@ -215,6 +216,21 @@ console.log(`  Recetas calculadas al 100 % con datos de BEDCA/USDA: ${official.l
   const old = LEGACY_PER100.gnocchi.kcal;
   const logK = dayTotals(d, '2026-11-03').consumed.kcal - plannedMealNutrition(d, d.plan['2026-11-02'][0]).macros!.kcal;
   ok(Math.abs(logK - old * 2) < 0.01 && d.foodDbVersion === 4 && !!d.plan['2026-11-02'][0].snapshot, 'Lo ya comido con gnocchi conserva el valor anterior', `200 g registrados: ${logK.toFixed(0)} kcal (antes ${old}/100 g; ahora ${g.per100.kcal}/100 g)`);
+}
+
+
+// Pescados: todos los tipos habituales, con dato oficial, alérgeno, familia de equivalencias y buscables
+{
+  const FISH = ['merluza', 'pescadilla', 'bacalao', 'eglefino', 'abadejo', 'merlan', 'bacaladilla', 'lubina', 'dorada', 'sargo', 'besugo', 'mero', 'rape', 'lenguado', 'gallo', 'platija', 'rodaballo', 'fletan', 'gallineta', 'cabracho', 'congrio', 'raya', 'cazon', 'lampuga', 'palometa', 'salema', 'breca', 'faneca', 'vieja', 'reloj', 'perca', 'lucio', 'panga', 'tilapia', 'pez_gato',
+    'salmon', 'trucha', 'sardinas', 'boquerones', 'caballa', 'jurel', 'arenque', 'salmonete', 'atun_fresco', 'atun_rojo', 'atun_listado', 'bonito_vapor', 'emperador', 'pez_limon', 'mujol', 'carpa', 'esturion', 'anguila', 'angulas',
+    'atun', 'atun_aceite', 'atun_escabeche', 'bonito_lata', 'sardinas_lata', 'sardinas_escabeche', 'caballa_lata', 'anchoas', 'salmon_ahumado', 'bacalao_ahumado', 'arenque_ahumado', 'huevas'];
+  const byId = new Map(BASE_FOODS.map((f) => [f.id, f]));
+  const missing = FISH.filter((id) => !byId.has(id));
+  const bad = FISH.map((id) => byId.get(id)).filter((f): f is Food => !!f && (!f.allergens.includes('pescado') || !familyOf(f.id) || (!['bedca', 'usda'].includes(String(f.source)) && !['dorada', 'atun_fresco', 'boquerones', 'trucha', 'rape', 'emperador', 'gallo', 'besugo', 'salmonete', 'rodaballo', 'lenguado'].includes(f.id))));
+  ok(!missing.length && !bad.length, `Pescados: ${FISH.length} tipos con valor oficial, alérgeno «pescado» y equivalencias`, missing.length ? `faltan ${missing.join(', ')}` : bad.map((f) => `${f.id} (${f.source}, familia ${familyOf(f.id)?.id ?? '—'})`).join(', '));
+  const q: [string, string][] = [['chicharro', 'jurel'], ['lisa', 'mujol'], ['halibut', 'fletan'], ['mahi mahi', 'lampuga'], ['japuta', 'palometa'], ['rascacio', 'cabracho'], ['carbonero', 'abadejo'], ['siluro', 'pez_gato'], ['medregal', 'pez_limon'], ['atun rojo', 'atun_rojo'], ['pescadilla', 'pescadilla'], ['cazon', 'cazon']];
+  const miss = q.filter(([text, id]) => !idx.search(text, { limit: 5 }).some((f) => f.id === id));
+  ok(!miss.length, 'Los pescados se encuentran por su nombre y sus otros nombres', miss.length ? `no encuentra: ${miss.map((m) => m[0]).join(', ')}` : q.map((m) => m[0]).join(', '));
 }
 
 if (problems.length) {
