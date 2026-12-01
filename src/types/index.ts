@@ -395,6 +395,8 @@ export interface AppData {
   steps: StepsEntry[];
   /** calorías quemadas anotadas (independientes de lo que se come) */
   burned: BurnEntry[];
+  /** Despensa: ids de alimentos que el usuario tiene en casa (para «¿qué puedo cocinar?»). */
+  pantry?: string[];
   shopping: Record<string, ShoppingOverrides>; // clave: lunes de la semana
   favorites: { recipes: string[]; foods: string[] };
   /** Versión de la base de alimentos con la que se guardaron los registros (ver migración en AppStore). */

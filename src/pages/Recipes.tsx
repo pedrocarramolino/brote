@@ -1,6 +1,6 @@
 import type React from 'react';
 import { useMemo, useState } from 'react';
-import { ChefHat, ChevronLeft, ChevronRight, Clock, Heart, History, Plus, Search, Shuffle, SlidersHorizontal, X } from 'lucide-react';
+import { ChefHat, ChevronLeft, ChevronRight, Clock, Heart, History, Plus, Refrigerator, Search, Shuffle, SlidersHorizontal, X } from 'lucide-react';
 import type { Cuisine, Difficulty, MainIngredient, Recipe, RecipeCategory } from '../types';
 import { PageHeader } from '../components/layout/AppShell';
 import { Badge, Button, Card, Chip, EmptyState, IconButton, Segmented, Toggle, cx } from '../components/ui/primitives';
@@ -20,6 +20,7 @@ import { AddToPlanSheet } from '../features/meals/AddToPlanSheet';
 import { SurpriseSheet } from '../features/meals/SurpriseSheet';
 import { DishEditor } from '../features/dishes/DishEditor';
 import { LogFoodSheet } from '../features/log/LogFoodSheet';
+import { CookableSheet } from '../features/pantry/PantrySheets';
 import { userDishes } from '../services/dishes';
 import { navigate as go } from '../lib/router';
 import { todayISO } from '../lib/dates';
@@ -66,6 +67,7 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
   const [cat, setCat] = useState<RecipeCategory | null>(null);
   const [filters, setFilters] = useState<Filters>(EMPTY);
   const [sheet, setSheet] = useState(false);
+  const [cookOpen, setCookOpen] = useState(false);
   const [sort, setSort] = useState<Sort>('recomendadas');
   const [open, setOpen] = useState<Recipe | null>(null);
   const [adding, setAdding] = useState<{ recipe: Recipe; source: 'manual' | 'sorpresa' } | null>(null);
@@ -190,6 +192,9 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
       </div>
 
       <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" data-no-swipe>
+        <Chip selected={false} onClick={() => setCookOpen(true)}>
+          <Refrigerator size={14} className="mr-1" /> ¿Qué puedo cocinar?
+        </Chip>
         <Chip selected={filters.mine} onClick={() => set('mine', !filters.mine)}>
           <ChefHat size={14} className="mr-1" /> Mis platos <span className="tabular ml-1 text-ink3" data-my-dishes-count>{mine.length}</span>
         </Chip>
@@ -444,6 +449,7 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
         onOpen={(r) => { setSurpriseOpen(false); setOpen(r); }}
         onAdd={(r) => { setSurpriseOpen(false); setAdding({ recipe: r, source: 'sorpresa' }); }}
       />
+      <CookableSheet open={cookOpen} onClose={() => setCookOpen(false)} onOpenRecipe={(r) => { setCookOpen(false); setOpen(r); }} />
       <AddToPlanSheet recipe={adding?.recipe ?? null} source={adding?.source} open={!!adding} onClose={() => setAdding(null)} />
     </>
   );

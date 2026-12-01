@@ -14,6 +14,8 @@ import { CENAS_VEG_V6, COMIDAS_VEG_V6 } from '../src/data/recipeLibrary/v6/veget
 import { RETIRED_IDS, SLOT_OVERRIDE } from '../src/data/recipeLibrary/retired';
 import { DESAYUNOS_V6 } from '../src/data/recipeLibrary/v6/desayunos';
 import { CENAS_LIGERAS_V6 } from '../src/data/recipeLibrary/v6/cenasLigeras';
+import { getFood } from '../src/services/catalog';
+import { PANTRY_STARTERS, cookableRecipes, pantryMatch } from '../src/services/pantry';
 import { getRecipe } from '../src/services/catalog';
 import CURATED from '../src/data/foodDb/curated.json';
 import { starchGrams, vegGrams } from '../src/data/recipeLibrary/mediterranean';
@@ -354,6 +356,27 @@ simulate('sin pescado ni lactosa, 30 min', { allergies: ['pescado', 'marisco', '
   if (vals.length < 40) problems.push(`Se esperaban al menos 40 cenas ligeras y hay ${vals.length}`);
   if (heavy.length) problems.push(`Cenas «ligeras» con más de 480 kcal: ${heavy.join(', ')}`);
   if (weak.length) problems.push(`Cenas ligeras sin verdura o con poca proteína: ${weak.join(', ')}`);
+}
+
+// Despensa: «¿qué puedo cocinar?» con lo que el usuario tiene en casa
+{
+  const d = createUserData(baseProfile({ name: 'Despensa' }));
+  const starters = PANTRY_STARTERS.filter((id) => !getFood(d, id));
+  const gambas = RECIPE_LIBRARY.find((r) => r.id === 'es-cl-gambas-plancha-ensalada')!;
+  const need = (pantry: string[]) => pantryMatch(d, gambas, pantry).missing.map((m) => m.foodId);
+  const full = need(['gambas', 'lechuga', 'tomate', 'pan']);
+  const partial = need(['gambas', 'lechuga']);
+  const withSub = need(['gambas', 'lechuga', 'tomate', 'pan_integral']);
+  d.pantry = ['gambas', 'lechuga'];
+  const within0 = cookableRecipes(d, RECIPE_LIBRARY, 0).some((m) => m.recipe.id === gambas.id);
+  d.pantry = ['gambas', 'lechuga', 'tomate', 'pan'];
+  const within0b = cookableRecipes(d, RECIPE_LIBRARY, 0).some((m) => m.recipe.id === gambas.id);
+  const within2 = cookableRecipes(d, RECIPE_LIBRARY, 2).some((m) => m.recipe.id === gambas.id);
+  const pavoNoPollo = pantryMatch(d, RECIPE_LIBRARY.find((r) => r.id === 'es-cl-pollo-plancha-pimientos')!, ['pavo', 'pimiento_verde', 'tomate']).missing.map((m) => m.foodId);
+  if (starters.length) problems.push(`Básicos de la despensa que no existen: ${starters.join(', ')}`);
+  if (!(full.length === 0 && partial.join() === 'tomate,pan' && withSub.length === 0)) problems.push('Despensa: lo que tienes en casa no cuenta bien (el aceite, o pan integral por pan)');
+  if (!(!within0 && within0b && within2)) problems.push('Despensa: «puedes hacerla ya» o «te falta poco» no cuadra con los ingredientes');
+  if (!(pavoNoPollo.includes('pollo'))) problems.push('Despensa: el pavo no debe sustituir al pollo');
 }
 
 if (RECIPE_LIBRARY.length < 500) problems.push(`Solo hay ${RECIPE_LIBRARY.length} recetas (mínimo 500)`);
