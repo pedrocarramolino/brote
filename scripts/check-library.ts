@@ -11,7 +11,8 @@ import { GNOCCHI_CENA, GNOCCHI_COMIDA } from '../src/data/recipeLibrary/v5/gnocc
 import { COMIDAS_V6 } from '../src/data/recipeLibrary/v6/comidas';
 import { CENAS_V6 } from '../src/data/recipeLibrary/v6/cenas';
 import { CENAS_VEG_V6, COMIDAS_VEG_V6 } from '../src/data/recipeLibrary/v6/vegetarianas';
-import { RETIRED_IDS } from '../src/data/recipeLibrary/retired';
+import { RETIRED_IDS, SLOT_OVERRIDE } from '../src/data/recipeLibrary/retired';
+import { DESAYUNOS_V6 } from '../src/data/recipeLibrary/v6/desayunos';
 import { getRecipe } from '../src/services/catalog';
 import CURATED from '../src/data/foodDb/curated.json';
 import { starchGrams, vegGrams } from '../src/data/recipeLibrary/mediterranean';
@@ -327,6 +328,18 @@ simulate('sin pescado ni lactosa, 30 min', { allergies: ['pescado', 'marisco', '
   if (proposedRetired) problems.push(`El planificador propuso ${proposedRetired} recetas retiradas`);
   if (local / mains < 0.75) problems.push(`Solo el ${Math.round((local / mains) * 100)} % de comidas y cenas son españolas o mediterráneas`);
   if (v6Used.size < v6.length * 0.5) problems.push(`Se usan pocas recetas españolas nuevas en un año (${v6Used.size})`);
+}
+
+// Segunda revisión: nada exótico en desayunos, almuerzos y meriendas; bocadillos y tostas de pescado al almuerzo
+{
+  const light = RECIPE_LIBRARY.filter((r) => r.slots.some((s) => s === 'desayuno' || s === 'mediamanana' || s === 'merienda'));
+  const exotic = light.filter((r) => r.cuisine === 'asiatica' || r.cuisine === 'mexicana').map((r) => r.id);
+  const movedAtBreakfast = Object.keys(SLOT_OVERRIDE).filter((id) => RECIPE_LIBRARY.find((r) => r.id === id)?.slots.includes('desayuno'));
+  const glutenFreeBreakfasts = DESAYUNOS_V6.filter((r) => /sin gluten/.test(r.name)).length;
+  const byCuisine = RECIPE_LIBRARY.reduce<Record<string, number>>((a, r) => ((a[r.cuisine ?? '?'] = (a[r.cuisine ?? '?'] ?? 0) + 1), a), {});
+  console.log(`\nRevisión de franjas: ${RECIPE_LIBRARY.length} recetas activas por cocina ${JSON.stringify(byCuisine)} · ${Object.keys(SLOT_OVERRIDE).length} pasan del desayuno al almuerzo · ${DESAYUNOS_V6.length} desayunos sencillos (${glutenFreeBreakfasts} sin gluten)`);
+  if (exotic.length) problems.push(`Desayunos, almuerzos o meriendas de cocina asiática o mexicana: ${exotic.join(', ')}`);
+  if (movedAtBreakfast.length) problems.push(`Siguen en el desayuno: ${movedAtBreakfast.join(', ')}`);
 }
 
 if (RECIPE_LIBRARY.length < 500) problems.push(`Solo hay ${RECIPE_LIBRARY.length} recetas (mínimo 500)`);

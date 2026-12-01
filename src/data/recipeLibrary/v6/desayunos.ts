@@ -1,0 +1,52 @@
+import { titled, type TRow } from '../build';
+
+// Desayunos sencillos y habituales en España (v6): café o leche, pan con aceite y tomate,
+// fruta, yogur, huevo. Varios sin gluten (tortitas de arroz, huevo, fruta, yogur) y sin
+// lactosa (bebida de soja, yogur de soja). Cantidades por ración.
+
+const desayunos: TRow[] = [
+  ['es-des-cafe-tostada-aceite-tomate', 'Café con Leche y Tostada', 'Café con leche y tostada con tomate rallado y aceite de oliva', 'es', 'des', 5, 'f', 1, 'rapida tradicional',
+    'cafe 60, leche 200, pan 60, tomate 50, aceite 8', ['Tuesta el pan.', 'Ralla el tomate por encima y riega con el aceite y una pizca de sal.', 'Acompaña con el café con leche.'], 'cereal'],
+  ['es-des-tostada-aceite-naranja', 'Tostada con Aceite y Naranja', 'Tostada integral con aceite de oliva, una naranja y café con leche', 'es', 'des', 5, 'f', 1, 'rapida',
+    'pan_integral 60, aceite 8, naranja 180, leche 200, cafe 50', ['Tuesta el pan y riégalo con el aceite.', 'Pela la naranja.', 'Acompaña con el café con leche.'], 'cereal'],
+  ['es-des-tostada-jamon-tomate', 'Tostada de Jamón y Tomate', 'Pan con tomate, aceite y jamón serrano, con un vaso de leche', 'es', 'des', 5, 'f', 1, 'rapida tradicional',
+    'pan 60, tomate 50, aceite 5, jamon_serrano 20, leche 200', ['Tuesta el pan y ralla el tomate encima.', 'Añade el aceite y el jamón.', 'Acompaña con la leche, sola o con café.'], 'cereal'],
+  ['es-des-tostada-queso-fresco-miel', 'Tostada de Queso Fresco y Miel', 'Tostada con queso fresco de Burgos, un hilo de miel y una pieza de fruta', 'es', 'des', 5, 'f', 1, 'rapida',
+    'pan_integral 60, queso_fresco 50, miel 6, manzana 150', ['Tuesta el pan.', 'Pon el queso fresco en lonchas y un hilo de miel.', 'Acompaña con la manzana.'], 'lacteo'],
+  ['es-des-tostada-pavo-tomate', 'Tostada de Pavo y Tomate', 'Tostada con tomate, aceite y pavo, con café con leche', 'es', 'des', 5, 'f', 1, 'rapida',
+    'pan_integral 60, tomate 50, aceite 5, pavo_fiambre 40, leche 200, cafe 50', ['Tuesta el pan y ralla el tomate.', 'Añade el aceite y el pavo.', 'Acompaña con el café con leche.'], 'pavo'],
+  ['es-des-cereales-leche-platano', 'Cereales con Leche y Plátano', 'Copos de maíz con leche y plátano en rodajas', 'es', 'des', 3, 'f', 1, 'rapida sin_coccion',
+    'copos_maiz 35, leche 220, platano 100', ['Pon los cereales en un bol.', 'Añade la leche fría o caliente.', 'Corta el plátano por encima.'], 'cereal'],
+  ['es-des-yogur-fruta-nueces', 'Yogur con Fruta y Nueces', 'Yogur natural con fruta de temporada troceada y nueces (sin gluten)', 'es', 'des,mer', 5, 'f', 1, 'rapida sin_coccion',
+    'yogur 250, fresas 100, kiwi 75, nueces 15, miel 5', ['Trocea la fruta.', 'Ponla sobre el yogur.', 'Añade las nueces y la miel.'], 'lacteo'],
+  ['es-des-yogur-griego-melocoton-almendras', 'Yogur Griego con Melocotón', 'Yogur griego con melocotón y almendras (sin gluten)', 'es', 'des,mer', 5, 'f', 1, 'rapida sin_coccion',
+    'yogur_griego 170, melocoton 150, almendras 15', ['Trocea el melocotón.', 'Sírvelo sobre el yogur.', 'Añade las almendras.'], 'lacteo'],
+  ['es-des-huevos-revueltos-tomate', 'Huevos Revueltos con Tomate', 'Huevos revueltos con tomate y una pieza de fruta (sin gluten)', 'es', 'des', 10, 'f', 1, 'rapida',
+    'huevo 110, tomate 100, aceite 5, naranja 180', ['Saltea el tomate picado con el aceite.', 'Añade los huevos batidos y remueve a fuego suave.', 'Acompaña con la naranja.'], 'huevo'],
+  ['es-des-tortilla-francesa-fruta', 'Tortilla Francesa y Fruta', 'Tortilla francesa, tortitas de arroz y una pieza de fruta (sin gluten)', 'es', 'des', 10, 'f', 1, 'rapida',
+    'huevo 110, aceite 4, tortitas_arroz 20, kiwi 150', ['Bate los huevos con sal.', 'Cuaja la tortilla con el aceite.', 'Acompaña con las tortitas de arroz y el kiwi.'], 'huevo'],
+  ['es-des-tortitas-arroz-aguacate-huevo', 'Tortitas de Arroz con Aguacate', 'Tortitas de arroz con aguacate, tomate y huevo duro (sin gluten)', 'es', 'des', 12, 'f', 1, 'rapida',
+    'tortitas_arroz 25, aguacate 50, tomate 60, huevo 55, aceite 3', ['Cuece el huevo 10 minutos.', 'Unta el aguacate en las tortitas y añade el tomate.', 'Pon el huevo en rodajas y el aceite.'], 'huevo'],
+  ['es-des-tortitas-arroz-queso-fresco-fruta', 'Tortitas de Arroz con Queso', 'Tortitas de arroz con queso fresco, tomate y una pera (sin gluten)', 'es', 'des,mer', 5, 'f', 1, 'rapida sin_coccion',
+    'tortitas_arroz 25, queso_fresco 60, tomate 50, aceite 3, pera 150', ['Pon el queso y el tomate sobre las tortitas.', 'Riega con el aceite.', 'Acompaña con la pera.'], 'lacteo'],
+  ['es-des-tortitas-arroz-jamon-tomate', 'Tortitas de Arroz con Jamón', 'Tortitas de arroz con tomate, aceite y jamón, y leche (sin gluten)', 'es', 'des', 5, 'f', 1, 'rapida sin_coccion',
+    'tortitas_arroz 25, tomate 50, aceite 5, jamon_serrano 25, leche 200', ['Ralla el tomate sobre las tortitas.', 'Añade el aceite y el jamón.', 'Acompaña con la leche.'], 'cereal'],
+  ['es-des-bebida-soja-tostada-aceite', 'Café con Soja y Tostada', 'Café con bebida de soja y tostada con aceite y tomate (sin lactosa)', 'es', 'des', 5, 'f', 1, 'rapida',
+    'cafe 60, bebida_soja 200, pan 60, tomate 50, aceite 8', ['Tuesta el pan, ralla el tomate y añade el aceite.', 'Calienta la bebida de soja.', 'Sirve con el café.'], 'cereal'],
+  ['es-des-yogur-soja-fruta-nueces', 'Yogur de Soja con Fruta', 'Yogur de soja con plátano, fresas y nueces (sin lactosa ni gluten)', 'es', 'des,mer', 5, 'f', 1, 'rapida sin_coccion',
+    'yogur_soja 250, platano 80, fresas 80, nueces 15', ['Trocea la fruta.', 'Sírvela sobre el yogur.', 'Añade las nueces.'], 'proteina_vegetal'],
+  ['es-des-bebida-soja-cacao-tortitas', 'Cacao con Soja y Tortitas', 'Bebida de soja con cacao, tortitas de arroz con aceite y una mandarina (sin lactosa ni gluten)', 'es', 'des,mer', 5, 'f', 1, 'rapida',
+    'bebida_soja 250, cacao 6, tortitas_arroz 25, aceite 5, mandarina 120', ['Calienta la bebida de soja con el cacao.', 'Riega las tortitas con el aceite.', 'Acompaña con la mandarina.'], 'proteina_vegetal'],
+  ['es-des-leche-sin-lactosa-tostada', 'Desayuno Sin Lactosa', 'Leche sin lactosa con café, tostada con aceite y jamón y fruta', 'es', 'des', 5, 'f', 1, 'rapida',
+    'leche_semi_sin_lactosa 200, cafe 50, pan 50, aceite 5, jamon_serrano 20, kiwi 75', ['Tuesta el pan y riégalo con el aceite.', 'Añade el jamón.', 'Sirve con el café con leche y el kiwi.'], 'cereal'],
+  ['es-des-avena-leche-manzana', 'Gachas de Avena con Manzana', 'Copos de avena cocidos en leche con manzana y canela', 'es', 'des', 10, 'f', 1, '',
+    'avena 45, leche 220, manzana 120, canela 1, nueces 8', ['Cuece la avena en la leche 5 minutos.', 'Añade la manzana rallada y la canela.', 'Sirve con las nueces.'], 'cereal'],
+  ['es-des-fruta-yogur-tortitas', 'Fruta, Yogur y Tortitas', 'Una pieza de fruta, un yogur y tortitas de arroz con un hilo de miel (sin gluten)', 'es', 'des,mer', 3, 'f', 1, 'rapida sin_coccion',
+    'naranja 180, yogur 125, tortitas_arroz 20, miel 6', ['Pela la naranja.', 'Riega las tortitas con la miel.', 'Acompaña con el yogur.'], 'fruta'],
+  ['es-des-patata-huevo-plancha', 'Huevo a la Plancha con Patata', 'Huevo a la plancha con patata cocida, tomate y aceite (sin gluten)', 'es', 'des', 15, 'f', 1, '',
+    'huevo 55, patata 120, tomate 80, aceite 6', ['Cuece la patata en rodajas.', 'Haz el huevo a la plancha.', 'Sirve con el tomate aliñado con el aceite.'], 'huevo'],
+  ['es-des-requeson-higos-nueces', 'Requesón con Fruta y Nueces', 'Requesón con uvas o higos y nueces (sin gluten)', 'es', 'des,mer', 5, 'f', 1, 'rapida sin_coccion',
+    'requeson 150, uvas 100, nueces 12, miel 5', ['Pon el requesón en un bol.', 'Añade la fruta y las nueces.', 'Termina con la miel.'], 'lacteo'],
+];
+
+export const DESAYUNOS_V6 = titled('desayuno', desayunos);
