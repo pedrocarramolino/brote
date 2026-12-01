@@ -9,7 +9,6 @@ import { RecipesPage } from './pages/Recipes';
 import { ProgressPage } from './pages/Progress';
 import { ShoppingPage } from './pages/Shopping';
 import { ProfilePage } from './pages/Profile';
-import { AssistantPage } from './pages/Assistant';
 import { ActivityPage } from './pages/Activity';
 import { Onboarding } from './pages/Onboarding';
 
@@ -39,7 +38,6 @@ export default function App() {
       {route === 'progreso' && <ProgressPage />}
       {route === 'compra' && <ShoppingPage weekParam={params.get('w')} />}
       {route === 'perfil' && <ProfilePage section={params.get('s')} />}
-      {route === 'asistente' && <AssistantPage />}
       {route === 'actividad' && <ActivityPage weekParam={params.get('w')} />}
       {route === 'recetas' && <RecipesPage params={params} />}
     </AppShell>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Activity, ChevronLeft, ChevronRight, Flame, Footprints, Plus, Scale, Sparkles } from 'lucide-react';
+import { Activity, ChevronLeft, ChevronRight, Flame, Footprints, Plus, Refrigerator, Scale } from 'lucide-react';
 import type { FoodLogEntry, MealSlot, PlannedMeal } from '../types';
 import { PageHeader } from '../components/layout/AppShell';
 import { Card, IconButton, ProgressBar, SectionTitle } from '../components/ui/primitives';
@@ -97,10 +97,10 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
         title={isToday ? `${greeting()}${data.profile.name ? `, ${data.profile.name}` : ''}` : 'Resumen del día'}
         actions={
           <>
-            <IconButton label="Abrir asistente nutricional" variant="secondary" onClick={() => navigate('asistente')}>
-              <Sparkles size={20} />
+            <IconButton label="Mi despensa: qué puedo cocinar" variant="secondary" onClick={() => navigate('recetas', { despensa: '1' })} data-open-pantry>
+              <Refrigerator size={20} />
             </IconButton>
-            <IconButton label="Registrar alimento" variant="primary" onClick={() => setLogSlot(defaultSlot)}>
+            <IconButton label="Crear un plato" variant="primary" onClick={() => setCreatingDish(defaultSlot)} data-create-dish-today>
               <Plus size={22} />
             </IconButton>
           </>
@@ -217,11 +217,11 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
           </div>
 
           <Card className="mt-3 p-0">
-            <button type="button" onClick={() => navigate('asistente')} className="flex w-full items-center gap-3 rounded-xl2 p-4 text-left hover:bg-surface2/40">
-              <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-accentSoft text-accent-deep"><Sparkles size={19} /></span>
+            <button type="button" onClick={() => navigate('recetas', { despensa: '1' })} className="flex w-full items-center gap-3 rounded-xl2 p-4 text-left hover:bg-surface2/40" data-pantry-card>
+              <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-accentSoft text-accent-deep"><Refrigerator size={19} /></span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold">¿Qué ceno hoy?</span>
-                <span className="block text-[13px] text-ink2">Pregunta al asistente con tu plan como contexto</span>
+                <span className="block text-[15px] font-semibold">¿Qué puedo cocinar hoy?</span>
+                <span className="block text-[13px] text-ink2">Recetas con lo que tienes en tu despensa</span>
               </span>
               <ChevronRight size={18} className="text-ink3" />
             </button>

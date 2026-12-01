@@ -1,12 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Activity, ChevronRight, ClipboardCopy, Cloud, Database, Download, FlaskConical, Plus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
+import { Activity, ChevronRight, ClipboardCopy, Cloud, Database, Download, FlaskConical, Plus, RefreshCw, Refrigerator, Trash2 } from 'lucide-react';
 import type { Allergen, BurnGoal, Habit, MealSlot, UserProfile } from '../types';
 import { PageHeader } from '../components/layout/AppShell';
 import { Badge, Button, Card, Chip, IconButton, Segmented, SelectField, Stepper, TextField, Toggle, cx } from '../components/ui/primitives';
 import { TagInput } from '../components/TagInput';
 import { useFeedback } from '../components/ui/Feedback';
 import { useData, useStore } from '../store/AppStore';
-import { useAI } from '../hooks/useAI';
 import { navigate } from '../lib/router';
 import { n0, parseDecimal, uid } from '../lib/format';
 import { formatDate, todayISO } from '../lib/dates';
@@ -35,7 +34,6 @@ export function ProfilePage({ section }: { section: string | null }) {
   const data = useData();
   const { mutate, loadDemo, clearAll } = useStore();
   const { toast, confirm } = useFeedback();
-  const { status } = useAI();
   const p = data.profile;
   const [prefsChanged, setPrefsChanged] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -104,10 +102,10 @@ export function ProfilePage({ section }: { section: string | null }) {
 
       <Card as="div" className="mt-4 divide-y divide-line/60">
         {[
-          { label: 'Asistente nutricional', sub: status?.mode === 'ia' ? 'IA conectada' : 'Modo demostración', icon: <Sparkles size={19} />, to: 'asistente' as const },
-          { label: 'Actividad física', sub: 'Plan semanal, sesiones y pasos', icon: <Activity size={19} />, to: 'actividad' as const },
+          { key: 'despensa', label: 'Mi despensa', sub: 'Lo que tienes en casa y qué puedes cocinar', icon: <Refrigerator size={19} />, go: () => navigate('recetas', { despensa: '1' }) },
+          { key: 'actividad', label: 'Actividad física', sub: 'Plan semanal, sesiones y pasos', icon: <Activity size={19} />, go: () => navigate('actividad') },
         ].map((r) => (
-          <button key={r.to} type="button" onClick={() => navigate(r.to)} className="flex min-h-[60px] w-full items-center gap-3 px-4 text-left hover:bg-surface2/50">
+          <button key={r.key} type="button" onClick={r.go} className="flex min-h-[60px] w-full items-center gap-3 px-4 text-left hover:bg-surface2/50">
             <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-accentSoft text-accent-deep">{r.icon}</span>
             <span className="flex-1"><span className="block text-[16px] font-semibold">{r.label}</span><span className="block text-[13px] text-ink2">{r.sub}</span></span>
             <ChevronRight size={18} className="text-ink3" />
@@ -264,16 +262,7 @@ export function ProfilePage({ section }: { section: string | null }) {
       <HabitsSection />
 
       <Section id="datos" title="Privacidad y datos">
-        <div className="space-y-1">
-          <Toggle
-            showState
-            checked={p.shareContextWithAI}
-            onChange={(v) => set('shareContextWithAI', v)}
-            label="Compartir mi plan con el asistente IA"
-            description="Solo se aplica cuando hay un servicio de IA conectado. Envía menú, preferencias, alergias, cumplimiento y lista de la compra; nunca peso ni medidas."
-          />
-        </div>
-        <div className="mt-4 rounded-[14px] bg-surface2 px-4 py-3 text-[13px] leading-snug text-ink2">
+        <div className="rounded-[14px] bg-surface2 px-4 py-3 text-[13px] leading-snug text-ink2">
           Tus datos de alimentación, peso y medidas se guardan únicamente en este navegador. No hay cuentas ni sincronización con servidores, y Brote no envía estadísticas de uso.
         </div>
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -308,7 +297,6 @@ export function ProfilePage({ section }: { section: string | null }) {
       <Section id="integraciones" title="Integraciones">
         <ul className="divide-y divide-line/60">
           {[
-            { icon: <Sparkles size={18} />, name: 'Asistente con IA', state: status?.mode === 'ia' ? 'Conectado' : 'No configurado · modo demostración', ok: status?.mode === 'ia' },
             { icon: <Cloud size={18} />, name: 'Cuenta y sincronización (Supabase)', state: 'No configurado · datos solo en este navegador', ok: false },
             { icon: <Database size={18} />, name: 'Salud de Apple / Google Fit', state: 'No disponible en la versión web', ok: false },
           ].map((i) => (

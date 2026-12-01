@@ -29,7 +29,7 @@ Al abrirla por primera vez puedes **crear tu perfil** (cuestionario de 7 pasos, 
 | **Compra** | Generada desde el menú, agrupada por secciones, suma cantidades, marca de comprado, edición de cantidades, productos manuales, modo tienda, copiar lista; los cambios manuales se conservan al modificar el menú |
 | **Progreso** | Periodos 7 d / 1 m / 3 m / 6 m, peso, medidas, cumplimiento del plan, consistencia de hábitos, pasos y minutos de actividad; estados vacíos y aviso de que el peso no equivale a grasa |
 | **Actividad** | Plan semanal por tipo (casa, gimnasio, general, descanso) según la preferencia del usuario, rutinas demo, registro de sesiones con duración y observaciones, pasos, y calorías quemadas con actividad: objetivo diario calculado desde tu objetivo de ingesta y el déficit que quieras (o fijado a mano) y registro manual con varios apuntes al día |
-| **Asistente** | Chat con sugerencias, estados de carga/error/reintento, modo demostración claramente identificado, consentimiento para compartir contexto, derivación de consultas médicas |
+| **Despensa** | «¿Qué puedo cocinar?»: apuntas lo que tienes en casa y te muestra las recetas que puedes hacer ya o a las que les falta poco; se abre con la nevera de arriba a la derecha en Hoy y en Plan, y desde Perfil. El «+» de Hoy crea un plato propio. (El chat del asistente se quitó: en modo demostración no servía.) |
 | **Perfil** | Todos los datos del cuestionario editables, objetivos nutricionales opcionales (sin cálculos automáticos agresivos; botón de referencia UE etiquetado), hábitos, privacidad, exportación de datos, estado de integraciones |
 
 ## Arquitectura
@@ -48,7 +48,7 @@ src/
   components/       UI reutilizable (botones, hojas modales, avisos, confirmaciones, menús…)
   features/         Piezas por dominio (comidas, registro, hoy, progreso, actividad)
   pages/            Las 7 pantallas + bienvenida
-api/assistant.ts    Backend seguro del asistente (Vercel Edge Function)
+api/assistant.ts    Backend seguro de IA para el registro por foto (Vercel Edge Function)
 supabase/           Esquema SQL con Row Level Security, preparado para migrar (0002: biblioteca)
 scripts/check-library.ts  Validación de la biblioteca y simulación del planificador
 scripts/check-dishes.ts   Pruebas de Mis platos (cálculo, plan, registro e historial)
@@ -82,7 +82,7 @@ Para cada hueco puntúa las recetas compatibles (alergias, dieta, «no me gusta�
 
 Datos del usuario: favoritas (`favorites.recipes`), historial derivado del plan (`services/library.ts`), platos aceptados (`PlannedMeal.accepted`) y sustituciones (`AppData.replacements`). Todo se guarda con el resto de datos y sobrevive a recargas.
 
-## Despliegue y asistente con IA
+## Despliegue e IA del registro por foto
 
 Publicada en Vercel (proyecto `brote`): https://brote-gules.vercel.app
 
@@ -97,7 +97,7 @@ El backend (`api/assistant.ts`) elige la credencial en el servidor:
 
 ## Privacidad
 
-Los datos se guardan solo en el navegador. No hay analítica ni envío a terceros salvo que el usuario comparta su contexto con un asistente IA configurado (nunca peso ni medidas). El buscador de alimentos funciona sin conexión. Exportación en JSON y borrado total desde Perfil. No se afirma el cumplimiento de ninguna normativa o certificación.
+Los datos se guardan solo en el navegador. No hay analítica ni envío a terceros salvo la foto o la descripción que el usuario decida analizar en el registro por foto cuando hay IA configurada (nunca peso ni medidas). El buscador de alimentos funciona sin conexión. Exportación en JSON y borrado total desde Perfil. No se afirma el cumplimiento de ninguna normativa o certificación.
 
 ## Pendiente / siguientes pasos
 

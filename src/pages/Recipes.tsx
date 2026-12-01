@@ -67,7 +67,8 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
   const [cat, setCat] = useState<RecipeCategory | null>(null);
   const [filters, setFilters] = useState<Filters>(EMPTY);
   const [sheet, setSheet] = useState(false);
-  const [cookOpen, setCookOpen] = useState(false);
+  // «?despensa=1» (botón de la nevera en Hoy y «Mi despensa» en Perfil) abre directamente la despensa
+  const [cookOpen, setCookOpen] = useState(() => params?.get('despensa') === '1');
   const [sort, setSort] = useState<Sort>('recomendadas');
   const [open, setOpen] = useState<Recipe | null>(null);
   const [adding, setAdding] = useState<{ recipe: Recipe; source: 'manual' | 'sorpresa' } | null>(null);
@@ -449,7 +450,7 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
         onOpen={(r) => { setSurpriseOpen(false); setOpen(r); }}
         onAdd={(r) => { setSurpriseOpen(false); setAdding({ recipe: r, source: 'sorpresa' }); }}
       />
-      <CookableSheet open={cookOpen} onClose={() => setCookOpen(false)} onOpenRecipe={(r) => { setCookOpen(false); setOpen(r); }} />
+      <CookableSheet open={cookOpen} onClose={() => { setCookOpen(false); if (params?.get('despensa')) navigate('recetas'); }} onOpenRecipe={(r) => { setCookOpen(false); setOpen(r); }} />
       <AddToPlanSheet recipe={adding?.recipe ?? null} source={adding?.source} open={!!adding} onClose={() => setAdding(null)} />
     </>
   );

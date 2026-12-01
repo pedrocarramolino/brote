@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { Activity, BookOpen, CalendarDays, ChartLine, House, ShoppingBasket, Sparkles, UserRound, type LucideIcon } from 'lucide-react';
+import { Activity, BookOpen, CalendarDays, ChartLine, House, ShoppingBasket, UserRound, type LucideIcon } from 'lucide-react';
 import { navigate, tabOf, type Route } from '../../lib/router';
 import { useSwipeTabs } from '../../hooks/useSwipeTabs';
 import { cx } from '../ui/primitives';
@@ -16,11 +16,10 @@ const PRIMARY: { route: Route; label: string; icon: LucideIcon }[] = [
 
 const SECONDARY: { route: Route; label: string; icon: LucideIcon }[] = [
   { route: 'recetas', label: 'Recetas', icon: BookOpen },
-  { route: 'asistente', label: 'Asistente', icon: Sparkles },
   { route: 'actividad', label: 'Actividad física', icon: Activity },
 ];
 
-/** En móvil, Asistente y Actividad cuelgan de Perfil; en la barra se resalta Perfil. */
+/** En móvil, Actividad cuelga de Perfil; en la barra se resalta Perfil. */
 const tabFor = tabOf;
 
 export function AppShell({ route, children }: { route: Route; children: ReactNode }) {
