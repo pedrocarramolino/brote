@@ -241,7 +241,7 @@
   ]
  },
  "usda": {
-  "kept": 167,
+  "kept": 168,
   "warnings": [
    [
     169593,
@@ -256,8 +256,8 @@
   ]
  },
  "counts": {
-  "official": 1106,
-  "visibleOfficial": 1089
+  "official": 1107,
+  "visibleOfficial": 1090
  },
  "groups": {
   "Carnes": 116,
@@ -271,7 +271,7 @@
   "Pan y bollería": 55,
   "Salsas y condimentos": 53,
   "Frutas": 51,
-  "Mariscos": 42,
+  "Mariscos": 43,
   "Embutidos y fiambres": 40,
   "Frutos secos y semillas": 33,
   "Aceites y grasas": 29,

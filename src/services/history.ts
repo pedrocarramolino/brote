@@ -1,5 +1,5 @@
 import type { AppData, Food, Macros } from '../types';
-import { BASE_FOODS, CHANGED_V4, FOOD_DB_VERSION, GENERIC_ALIAS, LEGACY_PER100, OFFICIAL_FOODS } from '../data/foods';
+import { BASE_FOODS, CHANGED_V4, CHANGED_V5, FOOD_DB_VERSION, GENERIC_ALIAS, LEGACY_PER100, OFFICIAL_FOODS, PREVIOUS_PER100_V5 } from '../data/foods';
 import { getFood, getRecipe } from './catalog';
 import { addMacros, mealIngredients, scaleMacros, ZERO } from './nutrition';
 import { FoodIndex } from './foodSearch';
@@ -20,6 +20,7 @@ export function migrateFoodDb(d: AppData, today: string): void {
   if (version < 2) freezeLegacyValues(d, today);
   if (version < 3) removeBrands(d, today);
   if (version < 4) freezeChanged(d, today, CHANGED_V4);
+  if (version < 5) freezeChanged(d, today, CHANGED_V5, PREVIOUS_PER100_V5);
   d.foodDbVersion = FOOD_DB_VERSION;
 }
 
@@ -138,9 +139,9 @@ function removeBrands(d: AppData, today: string): void {
  * v3 → v4: congela con el valor ANTERIOR los registros y comidas ya hechas o pasadas que usan
  * un alimento cuyo valor ha cambiado (gnocchi). El resto del historial ya tenía su copia.
  */
-function freezeChanged(d: AppData, today: string, ids: string[]): void {
+function freezeChanged(d: AppData, today: string, ids: string[], previous: Record<string, Macros> = LEGACY_PER100): void {
   const changed = new Set(ids);
-  const per100 = (id: string): Macros | undefined => (changed.has(id) ? LEGACY_PER100[id] : undefined) ?? getFood(d, id)?.per100;
+  const per100 = (id: string): Macros | undefined => (changed.has(id) ? previous[id] : undefined) ?? getFood(d, id)?.per100;
   for (const l of d.log) {
     if (l.snapshot || l.per100 || !changed.has(l.foodId)) continue;
     const p = per100(l.foodId);

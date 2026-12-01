@@ -290,8 +290,8 @@ const FIBER: Record<string, number> = {
 /** Valores por 100 g/ml que usaba la app antes de enlazar con BEDCA/USDA (solo para conservar el historial). */
 export const LEGACY_PER100: Record<string, Macros> = Object.fromEntries(rows.map(([id, , , kcal, protein, carbs, fat]) => [id, { kcal, protein, carbs, fat }]));
 
-/** Versión actual de la base de alimentos (2 = valores de BEDCA/USDA; 3 = solo alimentos genéricos, sin marcas; 4 = gnocchi con valor de etiquetas). */
-export const FOOD_DB_VERSION = 4;
+/** Versión actual de la base de alimentos (2 = valores de BEDCA/USDA; 3 = solo alimentos genéricos, sin marcas; 4 = gnocchi con valor de etiquetas; 5 = cangrejo de USDA). */
+export const FOOD_DB_VERSION = 5;
 
 /** Alimentos cuyo valor cambió en la versión 4 (el anterior está en LEGACY_PER100). */
 export const CHANGED_V4 = ['gnocchi'];
@@ -299,6 +299,12 @@ export const CHANGED_V4 = ['gnocchi'];
 type OfficialRow = { id: string; n: string; u: 'g' | 'ml'; v: (number | null)[]; g: string; s: 'bedca' | 'usda'; r: number; a: Allergen[]; t: NonNullable<Food['tags']>; hidden?: boolean };
 const OFFICIAL_ROWS = OFFICIAL as unknown as OfficialRow[];
 const officialById = new Map(OFFICIAL_ROWS.map((r) => [r.id, r]));
+
+/** Alimentos cuyo valor cambió en la versión 5: el cangrejo de BEDCA pasa al de USDA. Aquí, su valor anterior. */
+export const CHANGED_V5 = ['b2324'];
+export const PREVIOUS_PER100_V5: Record<string, Macros> = Object.fromEntries(
+  CHANGED_V5.map((id) => officialById.get(id)).filter((r): r is OfficialRow => !!r).map((r) => [r.id, { kcal: r.v[0] ?? 0, protein: r.v[1] ?? 0, carbs: r.v[2] ?? 0, fat: r.v[3] ?? 0 }]),
+);
 const CURATED = CURATED_JSON as unknown as {
   base: Record<string, string | null>;
   rename: Record<string, string>;
@@ -381,6 +387,7 @@ export const GENERIC_ALIAS: Record<string, string> = {
   u173708: 'atun_aceite', // Atún claro en aceite, escurrido
   b2130: 'atun_aceite', // Atún en aceite de oliva (muestra de una marca)
   b2173: 'b2170', // Pan tostado integral = Pan integral, tostado
+  b2324: 'cangrejo', // Cangrejo de BEDCA: energía incoherente (29,6 kcal con 19,5 g de proteína) → cangrejo de USDA
   u174218: 'b2471', // Pulpo crudo
 };
 

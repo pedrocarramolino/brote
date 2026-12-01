@@ -4,7 +4,8 @@ import type { Recipe } from '../../types';
 import { Sheet } from '../../components/ui/Sheet';
 import { Badge, Button, EmptyState, IconButton } from '../../components/ui/primitives';
 import { useData, useStore } from '../../store/AppStore';
-import { useFoodSearch } from '../log/useFoodSearch';
+import { BASE_FOODS } from '../../data/foods';
+import { FoodIndex } from '../../services/foodSearch';
 import { getFood, allRecipes } from '../../services/catalog';
 import { PANTRY_STARTERS, cookableRecipes } from '../../services/pantry';
 import { recipeMacros, recipeTitle } from '../../services/recipeMeta';
@@ -16,7 +17,15 @@ export function PantrySheet({ open, onClose }: { open: boolean; onClose: () => v
   const { mutate } = useStore();
   const [q, setQ] = useState('');
   const pantry = data.pantry ?? [];
-  const { local } = useFoodSearch(data, q);
+  // Solo alimentos de la app y los propios: son los que usan las recetas (el catálogo
+  // BEDCA/USDA tiene variantes como «Pollo, frito» que ninguna receta lleva).
+  const index = useMemo(() => {
+    const idx = new FoodIndex();
+    idx.add(BASE_FOODS, 6);
+    idx.add(data.customFoods.filter((f) => !f.brand), 5);
+    return idx;
+  }, [data.customFoods]);
+  const local = useMemo(() => index.search(q, { limit: 40 }), [index, q]);
 
   const add = (id: string) => mutate((d) => { d.pantry = [...new Set([...(d.pantry ?? []), id])]; });
   const remove = (id: string) => mutate((d) => { d.pantry = (d.pantry ?? []).filter((x) => x !== id); });

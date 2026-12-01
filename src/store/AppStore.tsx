@@ -32,6 +32,7 @@ function migrate(d: AppData): AppData {
   migrateFoodDb(out, todayISO());
   out.shopping ??= {};
   out.burned ??= [];
+  out.pantry ??= [];
   // Revisión semanal: los datos anteriores a esta función empiezan con la semana actual revisada
   if (out.onboarded && !out.weeklyReview) out.weeklyReview = { lastCompleted: startOfWeek(todayISO()) };
   out.version = DATA_VERSION;

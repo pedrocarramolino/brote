@@ -7,7 +7,7 @@ import { FoodIndex } from '../src/services/foodSearch';
 import { RECIPE_LIBRARY } from '../src/data/recipeLibrary';
 import { dishNutrition, toBaseAmount } from '../src/services/dishes';
 import type { AppData, Food, PlannedMeal } from '../src/types';
-import { LEGACY_PER100 } from '../src/data/foods';
+import { FOOD_DB_VERSION, LEGACY_PER100 } from '../src/data/foods';
 import { baseProfile, createUserData } from '../src/data/demo';
 import { migrateFoodDb } from '../src/services/history';
 import { dayTotals, ingredientsNutrition, mealIngredients, plannedMealNutrition } from '../src/services/nutrition';
@@ -119,7 +119,7 @@ console.log(`  Recetas calculadas al 100 % con datos de BEDCA/USDA: ${official.l
   migrateFoodDb(d, '2026-11-13');
   const logKcal = dayTotals(d, '2026-11-03').consumed.kcal - plannedMealNutrition(d, d.plan['2026-11-02'][0]).macros!.kcal;
   const mealKcal = plannedMealNutrition(d, d.plan['2026-11-02'][0]).macros!.kcal;
-  ok(Math.abs(logKcal - legacyLog) < 0.01 && Math.abs(mealKcal - legacyMeal) < 0.01 && d.foodDbVersion === 4,
+  ok(Math.abs(logKcal - legacyLog) < 0.01 && Math.abs(mealKcal - legacyMeal) < 0.01 && d.foodDbVersion === FOOD_DB_VERSION,
     'Registros anteriores conservan sus valores tras pasar a datos oficiales',
     `pollo 150 g: ${legacyLog.toFixed(0)} kcal (con BEDCA/USDA serían ${((BASE_FOODS.find((f) => f.id === 'pollo')!.per100.kcal * 150) / 100).toFixed(0)}); comida hecha ${mealKcal.toFixed(0)} kcal; total antes de migrar ${before.toFixed(0)}`);
   // un registro nuevo guarda sus valores y no cambia si se corrige el alimento
@@ -215,7 +215,7 @@ console.log(`  Recetas calculadas al 100 % con datos de BEDCA/USDA: ${official.l
   migrateFoodDb(d, '2026-11-14');
   const old = LEGACY_PER100.gnocchi.kcal;
   const logK = dayTotals(d, '2026-11-03').consumed.kcal - plannedMealNutrition(d, d.plan['2026-11-02'][0]).macros!.kcal;
-  ok(Math.abs(logK - old * 2) < 0.01 && d.foodDbVersion === 4 && !!d.plan['2026-11-02'][0].snapshot, 'Lo ya comido con gnocchi conserva el valor anterior', `200 g registrados: ${logK.toFixed(0)} kcal (antes ${old}/100 g; ahora ${g.per100.kcal}/100 g)`);
+  ok(Math.abs(logK - old * 2) < 0.01 && d.foodDbVersion === FOOD_DB_VERSION && !!d.plan['2026-11-02'][0].snapshot, 'Lo ya comido con gnocchi conserva el valor anterior', `200 g registrados: ${logK.toFixed(0)} kcal (antes ${old}/100 g; ahora ${g.per100.kcal}/100 g)`);
 }
 
 
@@ -231,6 +231,20 @@ console.log(`  Recetas calculadas al 100 % con datos de BEDCA/USDA: ${official.l
   const q: [string, string][] = [['chicharro', 'jurel'], ['lisa', 'mujol'], ['halibut', 'fletan'], ['mahi mahi', 'lampuga'], ['japuta', 'palometa'], ['rascacio', 'cabracho'], ['carbonero', 'abadejo'], ['siluro', 'pez_gato'], ['medregal', 'pez_limon'], ['atun rojo', 'atun_rojo'], ['pescadilla', 'pescadilla'], ['cazon', 'cazon']];
   const miss = q.filter(([text, id]) => !idx.search(text, { limit: 5 }).some((f) => f.id === id));
   ok(!miss.length, 'Los pescados se encuentran por su nombre y sus otros nombres', miss.length ? `no encuentra: ${miss.map((m) => m[0]).join(', ')}` : q.map((m) => m[0]).join(', '));
+}
+
+// v4 → v5: el cangrejo de BEDCA (dato incoherente) pasa al de USDA; lo ya comido no cambia
+{
+  const d: AppData = createUserData(baseProfile({ name: 'Cangrejo' }));
+  d.foodDbVersion = 4;
+  d.plan = {};
+  d.log = [{ id: 'lc', date: '2026-11-03', slot: 'cena', foodId: 'b2324', amount: 150, createdAt: '', method: 'manual' }];
+  migrateFoodDb(d, '2026-11-14');
+  const kept = dayTotals(d, '2026-11-03').consumed.kcal;
+  const now = getFood(d, 'b2324')!;
+  const visible = OFFICIAL_FOODS.some((f) => f.id === 'b2324');
+  ok(Math.abs(kept - 29.6 * 1.5) < 0.1 && now.id === 'cangrejo' && now.per100.kcal > 80 && !visible && d.foodDbVersion === FOOD_DB_VERSION,
+    'Cangrejo: el id antiguo pasa al de USDA, sin duplicado en el buscador, y lo ya comido conserva su valor', `150 g registrados: ${kept.toFixed(1)} kcal (ahora ${now.per100.kcal}/100 g)`);
 }
 
 if (problems.length) {

@@ -116,7 +116,7 @@ export const CURATED_NEW = [
   ['zamburinas', 'Zamburiñas', 'b:2639', 'g', 'proteinas', ['marisco'], ['1 ración', 100], ['animal', 'pescado']],
   ['vieiras', 'Vieiras', 'b:2637', 'g', 'proteinas', ['marisco'], ['4 unidades', 100], ['animal', 'pescado']],
   ['surimi', 'Surimi (palitos)', 'b:2562', 'g', 'proteinas', ['pescado', 'huevo', 'gluten'], ['4 palitos', 60], ['animal', 'pescado']],
-  // básicos que faltaban (especias, conservas, embutidos y caza; valores oficiales BEDCA)
+  // básicos que faltaban (especias, conservas, embutidos y caza; valores oficiales BEDCA, salvo el cangrejo)
   ['comino', 'Comino', 'b:2571', 'g', 'otros', [], ['1 pizca', 1], []],
   ['oregano', 'Orégano seco', 'b:2598', 'g', 'otros', [], ['1 pizca', 1], []],
   ['laurel', 'Laurel (hoja)', 'b:2603', 'g', 'otros', [], ['1 hoja', 1], []],
@@ -125,7 +125,6 @@ export const CURATED_NEW = [
   ['azafran', 'Azafrán', 'b:2475', 'g', 'otros', [], ['1 pizca', 0.5], []],
   ['alcaparras', 'Alcaparras', 'b:2364', 'g', 'conservas', [], ['1 cucharada', 10], []],
   ['pepinillos', 'Pepinillos en vinagre', 'b:2406', 'g', 'conservas', [], ['2 unidades', 20], []],
-  ['membrillo', 'Membrillo', 'b:1006', 'g', 'otros', [], ['2 lonchas', 30], []],
   ['morcilla', 'Morcilla', 'b:2280', 'g', 'proteinas', [], ['1 ración', 60], ['animal', 'carne']],
   ['longaniza', 'Longaniza', 'b:2322', 'g', 'proteinas', [], ['2 unidades', 50], ['animal', 'carne']],
   ['sobrasada', 'Sobrasada', 'b:2311', 'g', 'proteinas', [], ['1 cucharada', 20], ['animal', 'carne']],
@@ -135,7 +134,8 @@ export const CURATED_NEW = [
   ['pato', 'Pato (carne cruda)', 'b:976', 'g', 'proteinas', [], ['1 ración', 150], ['animal', 'carne']],
   ['perdiz', 'Perdiz', 'b:2289', 'g', 'proteinas', [], ['1 ración', 150], ['animal', 'carne']],
   ['caracoles', 'Caracoles', 'b:2326', 'g', 'proteinas', [], ['1 ración', 100], ['animal']],
-  ['cangrejo', 'Cangrejo', 'b:2324', 'g', 'proteinas', ['marisco'], ['1 ración', 150], ['animal', 'pescado']],
+  // el cangrejo de BEDCA (2324) declara 29,6 kcal con 19,5 g de proteína: incoherente → USDA
+  ['cangrejo', 'Cangrejo', 'u:174204', 'g', 'proteinas', ['marisco'], ['1 ración', 150], ['animal', 'pescado']],
   ['langosta', 'Langosta', 'b:2339', 'g', 'proteinas', ['marisco'], ['1 ración', 200], ['animal', 'pescado']],
   // más pescados (todos los tipos habituales en España)
   ['pescadilla', 'Pescadilla', 'b:1174', 'g', 'proteinas', ['pescado'], ['1 ración', 170], ['animal', 'pescado']],
@@ -271,6 +271,7 @@ export const USDA_EXTRA = [
   [173697, 'Cazón, crudo', 'Pescados', 'g'], [175163, 'Pez limón (medregal), crudo', 'Pescados', 'g'], [171959, 'Lampuga (mahi-mahi), cruda', 'Pescados', 'g'],
   [175125, 'Gallineta nórdica, cruda', 'Pescados', 'g'], [175133, 'Reloj anaranjado, crudo', 'Pescados', 'g'], [173701, 'Esturión, crudo', 'Pescados', 'g'],
   [173680, 'Lucio, crudo', 'Pescados', 'g'], [174186, 'Pez gato (siluro), crudo', 'Pescados', 'g'], [175132, 'Huevas de pescado, crudas', 'Pescados', 'g'],
+  [174204, 'Cangrejo azul, crudo', 'Mariscos', 'g'],
   [173709, 'Atún claro al natural, escurrido', 'Pescados', 'g'], [173708, 'Atún claro en aceite, escurrido', 'Pescados', 'g'],
   [175179, 'Gambas, crudas (USDA)', 'Mariscos', 'g'], [174214, 'Almejas, crudas (USDA)', 'Mariscos', 'g'], [174218, 'Pulpo, crudo', 'Mariscos', 'g'],
   [174223, 'Calamar, crudo (USDA)', 'Mariscos', 'g'], [174216, 'Mejillón, crudo (USDA)', 'Mariscos', 'g'],
