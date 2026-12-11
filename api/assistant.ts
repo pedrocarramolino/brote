@@ -140,10 +140,11 @@ export function OPTIONS(req: Request): Response {
 
 const probes = new Map<Kind, { ok: boolean; at: number; status?: number }>();
 
-/** Comprueba (como mucho cada 10 min por servicio) que el modelo responde de verdad, con una petición mínima. */
+/** Comprueba (como mucho cada 10 min por servicio, cada minuto si falló) que el modelo responde de verdad, con una petición mínima. */
 async function reachable(cred: Credentials): Promise<boolean> {
   const p = probes.get(cred.kind);
-  if (p && Date.now() - p.at < 600_000) return p.ok;
+  // lo que funciona se recuerda 10 min; un fallo solo 1 min (p. ej. justo tras activar el crédito)
+  if (p && Date.now() - p.at < (p.ok ? 600_000 : 60_000)) return p.ok;
   try {
     const res = await fetch(cred.url, { method: 'POST', headers: headersFor(cred), body: JSON.stringify(requestBody(cred, 'Responde "ok".', [{ role: 'user', content: 'ok' }], 5)) });
     if (!res.ok) console.error('assistant_probe_error', cred.kind, res.status, (await res.text()).slice(0, 300));
