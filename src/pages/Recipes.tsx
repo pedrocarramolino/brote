@@ -1,6 +1,6 @@
 import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Apple, ChefHat, ChevronRight, Clock, Coffee, Cookie, Heart, History, IceCreamCone, LayoutGrid, Moon, Plus, Refrigerator, Sandwich, Search, Shuffle, SlidersHorizontal, Soup, X, type LucideIcon } from 'lucide-react';
+import { Apple, ChefHat, ChevronRight, Clock, Coffee, Cookie, Heart, History, IceCreamCone, LayoutGrid, Moon, Plus, Refrigerator, Sandwich, Search, Shuffle, SlidersHorizontal, Soup, Sparkles, X, type LucideIcon } from 'lucide-react';
 import type { Cuisine, Difficulty, MainIngredient, Recipe, RecipeCategory } from '../types';
 import { KitchenTabs } from '../components/layout/KitchenTabs';
 import { PageHeader } from '../components/layout/AppShell';
@@ -29,6 +29,7 @@ import { slotsOrdered, SLOT_META } from '../services/catalog';
 import { kindOf, nextSlot } from '../services/recommend';
 import { MEAL_KIND_LABEL } from '../data/recipeLibrary/mealKind';
 import { RecommendedRail } from '../features/meals/RecommendedRail';
+import { RecipeCreatorSheet } from '../features/creator/RecipeCreatorSheet';
 
 type TimeF = 'all' | '10' | '20' | '30' | '45';
 type KcalF = 'all' | 'lt250' | '250-450' | '450-650' | 'gt650';
@@ -101,6 +102,7 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
   const [surpriseOpen, setSurpriseOpen] = useState(false);
   const [editor, setEditor] = useState<{ recipe: Recipe | null; name?: string; template?: Recipe } | null>(params?.get('nuevo') ? { recipe: null } : null);
   const [logDish, setLogDish] = useState<Recipe | null>(null);
+  const [creator, setCreator] = useState<{ foods?: string[] } | null>(() => (params?.get('crear') ? {} : null));
   const mine = useMemo(() => userDishes(data), [data]);
   const openRecipe = open ? (open.custom ? mine.find((r) => r.id === open.id) ?? null : open) : null;
 
@@ -200,6 +202,20 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
         }
       />
       <KitchenTabs active="recetas" />
+
+      <button
+        type="button"
+        onClick={() => setCreator({})}
+        className="press btn-gradient mb-3 flex w-full items-center gap-3 rounded-[18px] px-4 py-3 text-left"
+        data-open-creator
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20"><Sparkles size={20} /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] font-semibold leading-tight">Crear receta con mis alimentos</span>
+          <span className="block text-[13px] opacity-85">Elige lo que tienes y te propongo un plato</span>
+        </span>
+        <ChevronRight size={20} className="shrink-0 opacity-80" />
+      </button>
 
       <div className="mb-3 flex gap-2">
         <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-[12px] bg-surface px-3 ring-1 ring-line/70 focus-within:ring-2 focus-within:ring-accent">
@@ -476,7 +492,13 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
         onOpen={(r) => { setSurpriseOpen(false); setOpen(r); }}
         onAdd={(r) => { setSurpriseOpen(false); setAdding({ recipe: r, source: 'sorpresa' }); }}
       />
-      <CookableSheet open={cookOpen} onClose={() => { setCookOpen(false); if (params?.get('despensa')) navigate('recetas'); }} onOpenRecipe={(r) => { setCookOpen(false); setOpen(r); }} />
+      <CookableSheet open={cookOpen} onClose={() => { setCookOpen(false); if (params?.get('despensa')) navigate('recetas'); }} onOpenRecipe={(r) => { setCookOpen(false); setOpen(r); }} onCreate={(foods) => { setCookOpen(false); setCreator({ foods }); }} />
+      <RecipeCreatorSheet
+        open={!!creator}
+        initialFoods={creator?.foods}
+        onClose={() => { setCreator(null); if (params?.get('crear')) go('recetas'); }}
+        onSaved={(r) => { setCreator(null); set('mine', true); setOpen(r); }}
+      />
       <AddToPlanSheet recipe={adding?.recipe ?? null} source={adding?.source} open={!!adding} onClose={() => setAdding(null)} />
     </>
   );

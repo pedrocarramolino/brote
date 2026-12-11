@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Plus, Refrigerator, Search, X } from 'lucide-react';
+import { Plus, Refrigerator, Search, Sparkles, X } from 'lucide-react';
 import type { Recipe } from '../../types';
 import { Sheet } from '../../components/ui/Sheet';
 import { Badge, Button, EmptyState, IconButton } from '../../components/ui/primitives';
@@ -101,7 +101,7 @@ export function PantrySheet({ open, onClose }: { open: boolean; onClose: () => v
 }
 
 /** Recetas de la biblioteca que se pueden cocinar con la despensa, o que solo les falta uno o dos ingredientes. */
-export function CookableSheet({ open, onClose, onOpenRecipe }: { open: boolean; onClose: () => void; onOpenRecipe: (r: Recipe) => void }) {
+export function CookableSheet({ open, onClose, onOpenRecipe, onCreate }: { open: boolean; onClose: () => void; onOpenRecipe: (r: Recipe) => void; onCreate?: (foods: string[]) => void }) {
   const data = useData();
   const [editing, setEditing] = useState(false);
   const pantry = data.pantry ?? [];
@@ -117,7 +117,14 @@ export function CookableSheet({ open, onClose, onOpenRecipe }: { open: boolean; 
         onClose={onClose}
         title="¿Qué puedo cocinar?"
         subtitle={pantry.length ? `Con lo que tienes en casa (${pantry.length} alimentos)` : undefined}
-        footer={<Button className="w-full" variant="secondary" icon={<Refrigerator size={18} />} onClick={() => setEditing(true)} data-edit-pantry>Editar mi despensa</Button>}
+        footer={
+          <div className="flex gap-2">
+            <Button className="flex-1" variant="secondary" icon={<Refrigerator size={18} />} onClick={() => setEditing(true)} data-edit-pantry>Editar despensa</Button>
+            {onCreate && pantry.length > 0 && (
+              <Button className="flex-1" variant="gradient" icon={<Sparkles size={18} />} onClick={() => onCreate(pantry)} data-create-from-pantry>Crear receta</Button>
+            )}
+          </div>
+        }
         fill
       >
         {pantry.length === 0 ? (

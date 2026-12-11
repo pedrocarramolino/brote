@@ -1,4 +1,4 @@
-import { AIError, type AIProvider, type MealEstimateItem } from './types';
+import { AIError, type AIProvider, type MealEstimateItem, type RecipeRequest } from './types';
 import { demoProvider } from './demoProvider';
 
 /**
@@ -7,7 +7,9 @@ import { demoProvider } from './demoProvider';
  * guarda la clave en variables de entorno del servidor.
  */
 
-const ENDPOINT = (import.meta.env.VITE_ASSISTANT_ENDPOINT as string | undefined)?.trim() || '';
+// Por defecto, la función de Vercel del mismo dominio (api/assistant.ts). En local no existe
+// y la app sigue sin IA (las recetas las escribe el generador propio).
+const ENDPOINT = (import.meta.env.VITE_ASSISTANT_ENDPOINT as string | undefined)?.trim() || '/api/assistant';
 
 async function post<T>(body: unknown, signal?: AbortSignal): Promise<T> {
   let res: Response;
@@ -32,6 +34,10 @@ const remoteProvider: AIProvider = {
     const r = await post<{ reply: string }>({ task: 'chat', messages: messages.slice(-12), context }, signal);
     return r.reply;
   },
+  async recipe(input, signal) {
+    const r = await post<{ recipe: unknown }>({ task: 'recipe', ...input }, signal);
+    return r.recipe;
+  },
   async analyzeMeal(input, signal) {
     const r = await post<{ items: MealEstimateItem[] }>({ task: 'analyze-meal', ...input }, signal);
     return r.items;
@@ -45,9 +51,12 @@ export interface AIStatus {
 
 /** Comprueba si existe un backend configurado. Si no, se usa el modo demostración. */
 export async function resolveProvider(): Promise<{ provider: AIProvider; status: AIStatus }> {
-  if (!ENDPOINT) return { provider: demoProvider, status: { mode: 'demo', reason: 'No hay ningún servicio de IA conectado.' } };
+  // En local (vite dev/preview) no existe la función de Vercel: no se pregunta, para no llenar la consola de 404.
+  const local = !import.meta.env.VITE_ASSISTANT_ENDPOINT && typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (!ENDPOINT || local) return { provider: demoProvider, status: { mode: 'demo', reason: 'No hay ningún servicio de IA conectado.' } };
   try {
-    const res = await fetch(ENDPOINT, { method: 'GET' });
+    const res = await fetch(ENDPOINT, { method: 'GET', headers: { accept: 'application/json' } });
+    if (!(res.headers.get('content-type') ?? '').includes('json')) return { provider: demoProvider, status: { mode: 'demo', reason: 'No hay ningún servicio de IA conectado.' } };
     const j = (await res.json()) as { configured?: boolean };
     if (res.ok && j.configured) return { provider: remoteProvider, status: { mode: 'ia', reason: 'Conectado al backend del asistente.' } };
     return { provider: demoProvider, status: { mode: 'demo', reason: 'El servidor del asistente no tiene la IA activada.' } };
@@ -57,7 +66,7 @@ export async function resolveProvider(): Promise<{ provider: AIProvider; status:
 }
 
 export { AIError };
-export type { AIProvider, MealEstimateItem };
+export type { AIProvider, MealEstimateItem, RecipeRequest };
 
 let cached: ReturnType<typeof resolveProvider> | null = null;
 /** Resuelve el proveedor una sola vez por sesión. */

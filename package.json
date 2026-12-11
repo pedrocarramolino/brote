@@ -16,6 +16,7 @@
     "check:burn": "esbuild scripts/check-burn.ts --bundle --platform=node --log-level=warning --outfile=node_modules/.cache/check-burn.cjs && node node_modules/.cache/check-burn.cjs",
     "check:snack": "esbuild scripts/check-snack.ts --bundle --platform=node --log-level=warning --outfile=node_modules/.cache/check-snack.cjs && node node_modules/.cache/check-snack.cjs",
     "test:train": "vitest run",
+    "check:creator": "esbuild scripts/check-creator.ts --bundle --platform=node --log-level=warning --outfile=node_modules/.cache/check-creator.cjs && node node_modules/.cache/check-creator.cjs",
     "check:meal": "esbuild scripts/check-meal.ts --bundle --platform=node --log-level=warning --outfile=node_modules/.cache/check-meal.cjs && node node_modules/.cache/check-meal.cjs"
   },
   "dependencies": {
