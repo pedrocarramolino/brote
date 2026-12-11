@@ -123,9 +123,16 @@ body::before {
 
 /* Etiqueta pequeña en mayúsculas y monoespaciada sobre bloques y datos */
 .eyebrow {
-  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
   color: rgb(var(--ink-3));
+}
+
+/* Palabra destacada en serif cursiva dentro de un titular */
+.serif-accent {
+  font-family: 'Instrument Serif', 'New York', Georgia, serif;
+  font-style: italic; font-weight: 400; letter-spacing: -0.01em;
+  font-size: 1.08em;
 }
 
 /* Botón principal con degradado del color de la sección */

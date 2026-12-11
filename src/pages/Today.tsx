@@ -109,7 +109,8 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
             )}
           </span>
         }
-        title={isToday ? `${greeting()}${data.profile.name ? `, ${data.profile.name}` : ''}` : 'Resumen del día'}
+        title={isToday ? `${greeting()}${data.profile.name ? ',' : ''}` : 'Resumen del'}
+        accent={isToday ? data.profile.name || undefined : 'día'}
         actions={
           <>
             <IconButton label="Mi despensa: qué puedo cocinar" variant="secondary" onClick={() => navigate('recetas', { despensa: '1' })} data-open-pantry>

@@ -119,13 +119,13 @@ function SideLink({ route, label, icon: Icon, active }: { route: Route; label: s
   );
 }
 
-export function PageHeader({ title, subtitle, actions, eyebrow, kicker }: { title: string; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode; kicker?: ReactNode }) {
+export function PageHeader({ title, accent, subtitle, actions, eyebrow, kicker }: { title: string; accent?: string; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode; kicker?: ReactNode }) {
   return (
     <header className="mb-6 flex items-end justify-between gap-3 pt-1 lg:mb-8">
       <div className="min-w-0">
         {eyebrow && <div className="mb-1 text-[14px] font-semibold text-ink3">{eyebrow}</div>}
         {kicker && <p className="eyebrow mb-1.5">{kicker}</p>}
-        <h1 className="text-balance break-words text-[32px] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[36px] lg:text-[32px]">{title}</h1>
+        <h1 className="text-balance break-words text-[32px] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[36px] lg:text-[32px]">{title}{accent && <> <span className="serif-accent">{accent}</span></>}</h1>
         {subtitle && <div className="mt-1 text-[15px] text-ink2">{subtitle}</div>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-1.5">{actions}</div>}
