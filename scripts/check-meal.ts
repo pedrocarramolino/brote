@@ -5,10 +5,12 @@
 import { baseProfile, createUserData } from '../src/data/demo';
 import { BASE_FOODS } from '../src/data/foods';
 import { buildMealEntry, saveMealAsDish, upsertMealEntry } from '../src/services/mealNow';
-import { dayTotals, logEntryMacros } from '../src/services/nutrition';
+import { dayTotals, logEntryMacros, mealEaten, mealReplaced, plannedMealNutrition, plannedMealsFor } from '../src/services/nutrition';
 import { userDishes } from '../src/services/dishes';
 import { recommend } from '../src/services/recommend';
 import type { AppData } from '../src/types';
+import { generateWeek } from '../src/services/planner';
+import { startOfWeek } from '../src/lib/dates';
 
 const problems: string[] = [];
 const ok = (c: boolean, m: string, d = '') => {
@@ -72,6 +74,25 @@ ok(!!frozen.snapshot && frozen.items!.every((i) => i.per100.kcal > 0), '8. Cada 
 // 7) las recomendaciones de la cena tienen en cuenta esta comida
 const dinner = recommend(d, date, 'cena', 5);
 ok(dinner.length > 0, '7. Hay recomendaciones para la cena después de registrar la comida', dinner.slice(0, 3).map((r) => r.recipe.title).join(', '));
+
+// 9) Lo registrado sustituye al plato propuesto de esa franja: cuenta como hecha, pero sin sumar el propuesto
+{
+  const x: AppData = JSON.parse(JSON.stringify(d));
+  if (!x.plan[startOfWeek(date)]) x.plan[startOfWeek(date)] = generateWeek(x, startOfWeek(date));
+  const plannedMeal = plannedMealsFor(x, date).find((m) => m.slot === 'desayuno' && m.recipeId);
+  if (plannedMeal) {
+    x.log = x.log.filter((l) => !(l.date === date && l.slot === 'desayuno'));
+    plannedMeal.status = 'hecha';
+    const withPlan = dayTotals(x, date);
+    const eaten = buildMealEntry(x, { date, slot: 'desayuno', items: [{ foodId: 'huevo', quantity: 2, unit: 'unidad' }] });
+    upsertMealEntry(x, eaten.entry);
+    const after = dayTotals(x, date);
+    const plannedKcal = plannedMealNutrition(x, plannedMeal).macros?.kcal ?? 0;
+    const expected = withPlan.consumed.kcal - plannedKcal + eaten.entry.snapshot!.perServing.kcal;
+    ok(Math.abs(after.consumed.kcal - expected) < 0.5 && after.doneMeals === withPlan.doneMeals, '9. «Hoy he comido…» sustituye al plato propuesto: la comida cuenta como hecha y sus kcal no se suman', `${Math.round(withPlan.consumed.kcal)} → ${Math.round(after.consumed.kcal)} kcal`);
+    ok(mealReplaced(x, plannedMeal) && mealEaten(x, plannedMeal), '9. El plato propuesto queda marcado como sustituido');
+  } else ok(false, '9. No hay desayuno planificado para la prueba');
+}
 
 if (problems.length) {
   console.error(`\n${problems.length} problema(s)`);

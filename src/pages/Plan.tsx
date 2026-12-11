@@ -12,7 +12,7 @@ import { addDays, formatLong, formatWeekRange, formatWeekdayShort, fromISO, star
 import { n0 } from '../lib/format';
 import { navigate } from '../lib/router';
 import { allRecipes, getRecipe, SLOT_META, slotsOrdered } from '../services/catalog';
-import { addMacros, plannedMealNutrition, ZERO } from '../services/nutrition';
+import { mealEaten, addMacros, plannedMealNutrition, ZERO } from '../services/nutrition';
 import { trackingStart } from '../services/habits';
 import { FreeMealCover, MacroInline, RecipeCover } from '../features/meals/RecipeBits';
 import { RecipeSheet } from '../features/meals/RecipeSheet';
@@ -40,9 +40,9 @@ export function PlanPage({ dateParam }: { dateParam: string | null }) {
     const n = plannedMealNutrition(data, m).macros;
     return n ? addMacros(acc, n) : acc;
   }, ZERO);
-  const done = dayMeals.filter((m) => m.status === 'hecha').length;
+  const done = dayMeals.filter((m) => mealEaten(data, m)).length;
 
-  const pendingDay = dayMeals.filter((m) => m.status === 'pendiente' && !m.free);
+  const pendingDay = dayMeals.filter((m) => m.status === 'pendiente' && !m.free && !mealEaten(data, m));
   const changeDay = async () => {
     if (!pendingDay.length) return;
     const ok = await confirm({
@@ -104,7 +104,7 @@ export function PlanPage({ dateParam }: { dateParam: string | null }) {
         <div className="grid grid-cols-7 gap-1" role="tablist" aria-label="Días de la semana">
           {weekDates(monday).map((d) => {
             const meals = weekMeals.filter((m) => m.date === d && data.profile.mealSlots.includes(m.slot));
-            const pct = meals.length ? meals.filter((m) => m.status === 'hecha').length / meals.length : 0;
+            const pct = meals.length ? meals.filter((m) => mealEaten(data, m)).length / meals.length : 0;
             const active = d === selected;
             const isToday = d === today;
             return (

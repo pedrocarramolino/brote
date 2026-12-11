@@ -1,7 +1,7 @@
 import type { AppData, ISODate } from '../../types';
 import { addDays, startOfWeek, weekDates } from '../../lib/dates';
 import { getRecipe, SLOT_META } from '../catalog';
-import { dayTotals, plannedMealNutrition, plannedMealsFor, round } from '../nutrition';
+import { mealEaten, dayTotals, plannedMealNutrition, plannedMealsFor, round } from '../nutrition';
 import { buildShoppingList } from '../shopping';
 import { dayHabits, mealAdherence, trackingStart } from '../habits';
 import { ALLERGEN_LABELS } from '../../data/foods';
@@ -53,7 +53,7 @@ export function buildAssistantContext(data: AppData, today: ISODate): AssistantC
   for (const d of days) {
     const meals = plannedMealsFor(data, d).filter((m) => p.mealSlots.includes(m.slot));
     mealsPlanned += meals.length;
-    mealsDone += meals.filter((m) => m.status === 'hecha').length;
+    mealsDone += meals.filter((m) => mealEaten(data, m)).length;
     habitsSum += dayHabits(data, d).pct;
   }
   const shop = buildShoppingList(data, monday);

@@ -121,6 +121,8 @@ export interface Recipe {
   id: string;
   /** nombre comercial, corto y con gancho («Pollo Power Bowl») */
   title?: string;
+  /** título anterior (comercial) que se sustituyó por uno claro: solo para el buscador */
+  aka?: string;
   /** nombre descriptivo: qué lleva el plato («Bol de pollo a la plancha con arroz…») */
   name: string;
   /** cocina de referencia */

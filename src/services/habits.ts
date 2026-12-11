@@ -1,6 +1,6 @@
 import type { AppData, Habit, ISODate } from '../types';
 import { toISO, weekdayIndex } from '../lib/dates';
-import { plannedMealsFor } from './nutrition';
+import { mealEaten, mealReplaced, plannedMealsFor } from './nutrition';
 
 export interface HabitState {
   habit: Habit;
@@ -37,7 +37,7 @@ export function habitState(data: AppData, habit: Habit, date: ISODate): HabitSta
     }
     case 'comidas': {
       const meals = plannedMealsFor(data, date).filter((m) => p.mealSlots.includes(m.slot));
-      const resolved = meals.filter((m) => m.status !== 'pendiente').length;
+      const resolved = meals.filter((m) => m.status !== 'pendiente' || mealReplaced(data, m)).length;
       const logs = data.log.filter((l) => l.date === date).length;
       const total = meals.length || 1;
       const done = meals.length ? resolved === meals.length : logs > 0;
@@ -61,7 +61,7 @@ export function dayHabits(data: AppData, date: ISODate) {
 export function mealAdherence(data: AppData, date: ISODate): number | null {
   const meals = plannedMealsFor(data, date).filter((m) => data.profile.mealSlots.includes(m.slot));
   if (!meals.length) return null;
-  return Math.round((meals.filter((m) => m.status === 'hecha').length / meals.length) * 100);
+  return Math.round((meals.filter((m) => mealEaten(data, m)).length / meals.length) * 100);
 }
 
 /**

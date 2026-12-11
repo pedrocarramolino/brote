@@ -198,6 +198,17 @@ export function plannedMealsFor(data: AppData, date: ISODate): PlannedMeal[] {
   return out;
 }
 
+/**
+ * «Hoy he comido…» registrado en una franja: lo que se comió de verdad sustituye al plato
+ * propuesto. La comida cuenta como hecha, pero las calorías del plato propuesto no se suman.
+ */
+export function replacingLog(data: Pick<AppData, 'log'>, date: ISODate, slot: PlannedMeal['slot']): FoodLogEntry | undefined {
+  return data.log.find((l) => l.date === date && l.slot === slot && !l.snack && !!l.items);
+}
+export const mealReplaced = (data: Pick<AppData, 'log'>, m: PlannedMeal): boolean => !!replacingLog(data, m.date, m.slot);
+/** Comida resuelta como comida: marcada como hecha o sustituida por lo que se registró. */
+export const mealEaten = (data: Pick<AppData, 'log'>, m: PlannedMeal): boolean => m.status === 'hecha' || mealReplaced(data, m);
+
 export interface DayTotals {
   consumed: Macros;
   planned: Macros;
@@ -216,6 +227,10 @@ export function dayTotals(data: AppData, date: ISODate): DayTotals {
   let doneMeals = 0;
   const meals = plannedMealsFor(data, date).filter((m) => data.profile.mealSlots.includes(m.slot));
   for (const m of meals) {
+    if (mealReplaced(data, m)) {
+      doneMeals++; // lo registrado (en `logs`) sustituye al plato propuesto
+      continue;
+    }
     const n = plannedMealNutrition(data, m);
     if (n.macros) planned = addMacros(planned, n.macros);
     if (m.status === 'hecha') {

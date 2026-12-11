@@ -65,8 +65,6 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
       </main>
 
       {/* Barra de pestañas (móvil y tableta vertical) */}
-      {/* Franja opaca bajo la barra de estado: el contenido no se desliza por detrás del notch */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-bg lg:hidden" />
 
       <nav aria-label="Secciones principales" className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pl-[max(12px,env(safe-area-inset-left))] pr-[max(12px,env(safe-area-inset-right))] lg:hidden" data-tabbar>
         <ul className="material-bar relative mx-auto flex max-w-md items-stretch gap-1 overflow-hidden rounded-[26px] p-1.5 shadow-float ring-1 ring-black/[0.05] dark:ring-white/[0.08]">

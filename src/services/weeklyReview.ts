@@ -3,7 +3,7 @@ import type { AppData, ISODate, MealSlot, PlannedMeal, UserProfile } from '../ty
 import { addDays, startOfWeek, weekDates } from '../lib/dates';
 import { uid } from '../lib/format';
 import { ALL_SLOTS, getFood, getRecipe } from './catalog';
-import { conflictingFoods, mealIngredients, plannedMealsFor } from './nutrition';
+import { mealEaten, conflictingFoods, mealIngredients, plannedMealsFor } from './nutrition';
 import { equivalencesFor } from './equivalences';
 import { findAlternatives } from './substitutions';
 import { generateWeek } from './planner';
@@ -42,7 +42,7 @@ export function lastWeekRecap(data: AppData, today: ISODate): LastWeekRecap {
     if (a === null) continue;
     const meals = plannedMealsFor(data, d).filter((m) => data.profile.mealSlots.includes(m.slot));
     total += meals.length;
-    done += meals.filter((m) => m.status === 'hecha').length;
+    done += meals.filter((m) => mealEaten(data, m)).length;
   }
   const inWeek = (d: string) => d >= monday && d < addDays(monday, 7);
   const steps = data.steps.filter((s) => inWeek(s.date));

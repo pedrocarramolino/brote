@@ -8,7 +8,7 @@ import { useData, useStore, useWeek } from '../store/AppStore';
 import { useToday } from '../hooks/useToday';
 import { reviewDue } from '../services/weeklyReview';
 import { WeeklyReviewCard, WeeklyReviewSheet } from '../features/review/WeeklyReview';
-import { addDays, formatDate, formatLong, formatShort, formatWeekdayShort, greeting, startOfWeek, weekdayIndex } from '../lib/dates';
+import { addDays, formatDate, formatShort, formatWeekdayShort, greeting, startOfWeek, weekdayIndex } from '../lib/dates';
 import { n0, n1 } from '../lib/format';
 import { navigate } from '../lib/router';
 import { getRecipe, SLOT_META, slotsOrdered } from '../services/catalog';
@@ -94,20 +94,25 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
     <>
       <PageHeader
         eyebrow={
-          <span className="inline-flex flex-wrap items-center gap-0.5">
-            <IconButton label="Día anterior" className="!-ml-3 !h-9 !w-9" onClick={() => goDay(addDays(date, -1))}>
-              <ChevronLeft size={18} />
-            </IconButton>
-            <span aria-live="polite" className="eyebrow whitespace-nowrap !text-[12px]"><span className="xs:hidden">{formatWeekdayShort(date)}, {formatShort(date)}</span><span className="hidden xs:inline">{formatLong(date)}</span></span>
-            <IconButton label="Día siguiente" className="!h-9 !w-9" onClick={() => goDay(addDays(date, 1))}>
-              <ChevronRight size={18} />
-            </IconButton>
+          <div className="mb-2 flex items-center gap-2" data-day-nav>
+            <div className="inline-flex h-10 items-center rounded-full bg-surface p-1 shadow-card ring-1 ring-line/60">
+              <button type="button" aria-label="Día anterior" className="press flex h-8 w-8 items-center justify-center rounded-full text-ink2 hover:bg-surface2" onClick={() => goDay(addDays(date, -1))}>
+                <ChevronLeft size={18} />
+              </button>
+              <span aria-live="polite" className="min-w-[96px] px-1.5 text-center text-[14px] font-semibold text-ink" data-day-label>
+                {isToday ? 'Hoy' : date === addDays(today, -1) ? 'Ayer' : date === addDays(today, 1) ? 'Mañana' : formatWeekdayShort(date).replace(/^./, (c) => c.toUpperCase())}
+                <span className="font-medium text-ink3"> · {formatShort(date)}</span>
+              </span>
+              <button type="button" aria-label="Día siguiente" className="press flex h-8 w-8 items-center justify-center rounded-full text-ink2 hover:bg-surface2" onClick={() => goDay(addDays(date, 1))}>
+                <ChevronRight size={18} />
+              </button>
+            </div>
             {!isToday && (
-              <button type="button" className="ml-1 h-8 rounded-full bg-accentSoft px-3 text-[13px] font-semibold text-accent-deep" onClick={() => goDay(today)}>
+              <button type="button" className="press h-10 rounded-full bg-accentSoft px-3.5 text-[13px] font-semibold text-accent-deep" onClick={() => goDay(today)}>
                 Volver a hoy
               </button>
             )}
-          </span>
+          </div>
         }
         title={isToday ? `${greeting()}${data.profile.name ? ',' : ''}` : 'Resumen del'}
         accent={isToday ? data.profile.name || undefined : 'día'}

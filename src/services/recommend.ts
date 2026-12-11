@@ -2,7 +2,7 @@ import type { AppData, ISODate, Macros, MealKind, MealSlot, Recipe } from '../ty
 import { addDays } from '../lib/dates';
 import { normalize } from '../lib/format';
 import { allRecipes, getFood, getRecipe, SLOT_META, slotsOrdered } from './catalog';
-import { addMacros, logEntryMacros, plannedMealNutrition, plannedMealsFor, recipeFit, scaleMacros, ZERO } from './nutrition';
+import { addMacros, logEntryMacros, mealReplaced, plannedMealNutrition, plannedMealsFor, recipeFit, scaleMacros, ZERO } from './nutrition';
 import { recipeMacros, recipeTitle } from './recipeMeta';
 import { SLOT_SHARE } from './planner';
 import { mealKindOf } from '../data/recipeLibrary/mealKind';
@@ -73,7 +73,7 @@ export interface SlotBudget {
 function consumedIn(data: AppData, date: ISODate, slots: MealSlot[]): Macros {
   let m = ZERO;
   for (const l of data.log) if (l.date === date && slots.includes(l.slot)) m = addMacros(m, logEntryMacros(data, l) ?? ZERO);
-  for (const p of plannedMealsFor(data, date)) if (p.status === 'hecha' && slots.includes(p.slot)) m = addMacros(m, plannedMealNutrition(data, p).macros ?? ZERO);
+  for (const p of plannedMealsFor(data, date)) if (p.status === 'hecha' && slots.includes(p.slot) && !mealReplaced(data, p)) m = addMacros(m, plannedMealNutrition(data, p).macros ?? ZERO);
   return m;
 }
 
@@ -118,7 +118,7 @@ export interface Recommendation {
 
 /** Recetas comidas (planificadas hechas o registradas como plato) en un día. */
 function eatenRecipeIds(data: AppData, date: ISODate): string[] {
-  const ids = plannedMealsFor(data, date).filter((m) => m.status === 'hecha' && m.recipeId).map((m) => m.recipeId!);
+  const ids = plannedMealsFor(data, date).filter((m) => m.status === 'hecha' && m.recipeId && !mealReplaced(data, m)).map((m) => m.recipeId!);
   for (const l of data.log) if (l.date === date && l.recipeId) ids.push(l.recipeId);
   return ids;
 }

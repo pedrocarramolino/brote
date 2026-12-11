@@ -98,9 +98,9 @@ export function Sheet({ open, onClose, title, subtitle, children, footer, header
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cx(
-          'anim-sheet md:anim-pop-in relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[22px] bg-surface shadow-float focus:outline-none md:max-h-[86vh] md:rounded-[22px]',
+          'anim-sheet md:anim-pop-in relative flex max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-10px))] w-full flex-col overflow-hidden rounded-t-[22px] bg-surface shadow-float focus:outline-none md:max-h-[86vh] md:rounded-[22px]',
           size === 'lg' ? 'md:max-w-2xl' : 'md:max-w-lg',
-          fill && 'h-[92dvh] md:h-[86vh]',
+          fill && 'h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-10px))] md:h-[86vh]',
         )}
         style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}
       >

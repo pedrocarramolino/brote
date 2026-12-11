@@ -114,7 +114,9 @@ body::before {
     radial-gradient(90% 50% at 100% 0%, rgb(255 226 206 / 0.55) 0%, transparent 60%),
     radial-gradient(100% 60% at 50% 100%, rgb(var(--accent-soft) / 0.55) 0%, transparent 70%),
     rgb(var(--bg));
-  transition: background .4s ease;
+  /* capa propia: el degradado se pinta una vez y no se repinta al cambiar el contenido */
+  transform: translateZ(0);
+  will-change: transform;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body::before {
@@ -196,6 +198,20 @@ body {
 @media (prefers-reduced-transparency: reduce) {
   .material-bar::before { background: rgb(var(--surface)); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* Pantalla completa en iPhone (index.html: barra de estado «black-translucent»): la app ocupa toda
+   la pantalla y bajo la hora y la batería queda una franja con el color de la sección, para que se
+   lean (el texto de la barra es blanco) y el contenido no pase por detrás del notch. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 45;
+  pointer-events: none;
+  background: linear-gradient(100deg, rgb(var(--accent-deep)) 0%, rgb(var(--accent)) 100%);
+}
+@media (prefers-color-scheme: dark) { body::after { background: rgb(var(--bg)); } }
 
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 .safe-top { padding-top: env(safe-area-inset-top); }

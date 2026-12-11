@@ -114,6 +114,7 @@ const tail = `
 .dx-mini .mini-workout { z-index: 35; }
 @media (max-width: 639px) { .dx .wk-top { margin-left: -16px; margin-right: -16px; padding-left: 28px; padding-right: 28px; } }
 .dx .page { padding: 0; }
+.dx .wk-top { top: env(safe-area-inset-top, 0px); }
 .dx .page-header { padding-top: 4px; }
 .dx .page-title { font-size: 30px; letter-spacing: -0.03em; }
 .dx .card, .dx .panel { border-radius: var(--dx-radius); }

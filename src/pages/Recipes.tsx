@@ -1,10 +1,10 @@
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
-import { ChefHat, ChevronRight, Clock, Heart, History, Plus, Refrigerator, Search, Shuffle, SlidersHorizontal, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Apple, ChefHat, ChevronRight, Clock, Coffee, Cookie, Heart, History, IceCreamCone, LayoutGrid, Moon, Plus, Refrigerator, Sandwich, Search, Shuffle, SlidersHorizontal, Soup, X, type LucideIcon } from 'lucide-react';
 import type { Cuisine, Difficulty, MainIngredient, Recipe, RecipeCategory } from '../types';
 import { KitchenTabs } from '../components/layout/KitchenTabs';
 import { PageHeader } from '../components/layout/AppShell';
-import { Badge, Button, Card, Chip, EmptyState, IconButton, Segmented, Toggle, cx } from '../components/ui/primitives';
+import { Button, Card, Chip, EmptyState, IconButton, Segmented, Toggle, cx } from '../components/ui/primitives';
 import { Sheet } from '../components/ui/Sheet';
 import { useData } from '../store/AppStore';
 import { n0, normalize } from '../lib/format';
@@ -58,6 +58,21 @@ const EMPTY: Filters = { time: 'all', kcal: 'all', protein: 'all', mains: [], di
 
 const MAIN_GROUPS: MainIngredient[] = ['pollo', 'pavo', 'ternera', 'cerdo', 'pescado_blanco', 'pescado_azul', 'atun', 'marisco', 'huevo', 'lacteo', 'legumbre', 'proteina_vegetal', 'cereal', 'verdura', 'fruta'];
 
+/** Momentos del día que se eligen arriba (uno a la vez). Comidas y cenas se separan por su clasificación. */
+const MOMENTS: { key: 'todas' | 'comida' | 'cena' | RecipeCategory; label: string; icon: LucideIcon }[] = [
+  { key: 'todas', label: 'Todas', icon: LayoutGrid },
+  { key: 'desayuno', label: 'Desayunos', icon: Coffee },
+  { key: 'comida', label: 'Comidas', icon: Soup },
+  { key: 'cena', label: 'Cenas', icon: Moon },
+  { key: 'mediamanana', label: 'Media mañana', icon: Apple },
+  { key: 'merienda', label: 'Meriendas', icon: Sandwich },
+  { key: 'postre', label: 'Postres', icon: IceCreamCone },
+  { key: 'snack', label: 'Picoteo', icon: Cookie },
+];
+
+/** Colecciones que se muestran desplegadas al explorar; el resto aparece como atajo. */
+const FEATURED = ['rapidas', 'cuchara', 'cenas-faciles', 'mediterranea'];
+
 const KCAL_RANGE: Record<Exclude<KcalF, 'all'>, [number, number]> = { lt250: [0, 250], '250-450': [250, 450], '450-650': [450, 650], gt650: [650, 99999] };
 
 function countActive(f: Filters) {
@@ -94,6 +109,16 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
   const counts = useMemo(() => {
     const c: Partial<Record<RecipeCategory, number>> = {};
     library.forEach((r) => (c[r.category] = (c[r.category] ?? 0) + 1));
+    return c;
+  }, [library]);
+
+  const momentCounts = useMemo(() => {
+    const c = { comida: 0, cena: 0 };
+    for (const r of library) {
+      if (r.category !== 'comida' && r.category !== 'cena') continue;
+      if (r.slots.includes('comida')) c.comida++;
+      if (r.slots.includes('cena')) c.cena++;
+    }
     return c;
   }, [library]);
 
@@ -184,7 +209,7 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Busca «pollo», «Tosta Brutal», «lentejas»…"
+            placeholder="Busca «pollo», «tortilla», «lentejas»…"
             className="h-full w-full min-w-0 bg-transparent text-[16px] placeholder:text-ink3 focus:outline-none"
             data-recipe-search
           />
@@ -195,17 +220,37 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
         </Button>
       </div>
 
-      {/* Qué buscar: momento o tipo de receta (uno) y atajos que se combinan */}
-      <div className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" data-no-swipe data-quick-filters>
-        <Chip selected={!cat && !moment} onClick={() => { setCat(null); setMoment(null); }}>Todas</Chip>
-        <Chip selected={moment === 'comida'} onClick={() => { setCat(null); setMoment(moment === 'comida' ? null : 'comida'); }}>Comidas</Chip>
-        <Chip selected={moment === 'cena'} onClick={() => { setCat(null); setMoment(moment === 'cena' ? null : 'cena'); }}>Cenas</Chip>
-        {(['desayuno', 'mediamanana', 'merienda', 'postre', 'snack'] as RecipeCategory[]).map((c) => (
-          <Chip key={c} selected={cat === c} onClick={() => { setMoment(null); setCat(cat === c ? null : c); }}>
-            {CATEGORY_META[c].plural} <span className={cx('tabular ml-1', cat === c ? 'opacity-70' : 'text-ink3')}>{counts[c] ?? 0}</span>
-          </Chip>
-        ))}
-        <span className="mx-1 w-px shrink-0 self-stretch bg-line" aria-hidden="true" />
+      {/* Qué buscar: el momento del día (uno) */}
+      <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" data-no-swipe data-moments>
+        {MOMENTS.map(({ key, label, icon: Icon }) => {
+          const selected = key === 'todas' ? !cat && !moment : key === 'comida' || key === 'cena' ? moment === key : cat === key;
+          const n = key === 'todas' ? library.length : key === 'comida' || key === 'cena' ? momentCounts[key] : counts[key] ?? 0;
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => {
+                if (key === 'todas') { setCat(null); setMoment(null); }
+                else if (key === 'comida' || key === 'cena') { setCat(null); setMoment(moment === key ? null : key); }
+                else { setMoment(null); setCat(cat === key ? null : key); }
+              }}
+              className={cx(
+                'press flex w-[84px] shrink-0 flex-col items-center gap-1 rounded-[18px] px-1 py-2.5 text-center ring-1 transition-colors',
+                selected ? 'bg-accent text-accentInk ring-accent' : 'bg-surface text-ink ring-line/70 hover:bg-surface2',
+              )}
+              data-moment={key}
+            >
+              <Icon size={22} strokeWidth={1.8} />
+              <span className="text-[13px] font-semibold leading-tight">{label}</span>
+              <span className={cx('tabular text-[11px]', selected ? 'opacity-80' : 'text-ink3')}>{n}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Atajos que se combinan */}
+      <div className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" data-no-swipe data-quick-filters>
         <Chip selected={filters.favorites} onClick={() => set('favorites', !filters.favorites)}>
           <Heart size={14} className="mr-0.5" /> Favoritas
         </Chip>
@@ -213,7 +258,7 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
           <Clock size={14} className="mr-0.5" /> Rápidas
         </Chip>
         <Chip selected={filters.protein === '25'} onClick={() => set('protein', filters.protein === '25' ? 'all' : '25')}>Altas en proteína</Chip>
-        <Chip selected={filters.light} onClick={() => set('light', !filters.light)}>Bajas en calorías</Chip>
+        <Chip selected={filters.light} onClick={() => set('light', !filters.light)}>Ligeras</Chip>
         <Chip selected={filters.mine} onClick={() => set('mine', !filters.mine)}>
           <ChefHat size={14} className="mr-0.5" /> Mis platos <span className={cx('tabular ml-1', filters.mine ? 'opacity-70' : 'text-ink3')} data-my-dishes-count>{mine.length}</span>
         </Chip>
@@ -226,81 +271,57 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
       </div>
 
       {browsing && (
-        <div className="mb-9">
+        <div className="mb-8">
           <RecommendedRail date={todayISO()} slot={nowSlot} onOpen={(r) => setOpen(r)} title={`Para ti ahora · ${SLOT_META[nowSlot].label.toLowerCase()}`} />
         </div>
       )}
 
       {browsing && (
         <section className="mb-8" aria-labelledby="mis-platos" data-my-dishes-section>
-          <div className="mb-2 flex items-end justify-between gap-2">
-            <div className="min-w-0">
-              <h2 id="mis-platos" className="text-[20px] font-bold tracking-[-0.02em]">Mis platos</h2>
-              <p className="truncate text-[13px] text-ink3">{mine.length ? 'Tus recetas, con sus calorías calculadas' : 'Crea tus recetas con sus ingredientes y cantidades'}</p>
-            </div>
-            {mine.length > 0 && (
-              <button type="button" className="inline-flex shrink-0 items-center text-[14px] font-semibold text-accent" onClick={() => set('mine', true)}>
-                Ver {mine.length} <ChevronRight size={16} />
-              </button>
-            )}
-          </div>
+          <RailHeader id="mis-platos" title="Mis platos" subtitle={mine.length ? 'Tus recetas, con sus calorías calculadas' : 'Crea tus recetas con sus ingredientes y cantidades'} action={mine.length > 0 ? { label: `Ver ${mine.length}`, onClick: () => set('mine', true) } : undefined} />
           <ul className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" data-no-swipe>
-            <li className="w-[184px] shrink-0">
-              <button type="button" onClick={() => setEditor({ recipe: null })} className="press flex aspect-[4/3] w-full flex-col items-center justify-center gap-1 rounded-[18px] border-2 border-dashed border-accent/40 bg-accentSoft/40 text-accent-deep">
+            <li className="w-[150px] shrink-0">
+              <button type="button" onClick={() => setEditor({ recipe: null })} className="press flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-[18px] border-2 border-dashed border-accent/40 bg-accentSoft/40 text-accent-deep">
                 <Plus size={24} />
                 <span className="text-[14px] font-semibold">Crear mi plato</span>
               </button>
             </li>
-            {mine.slice(0, 10).map((r) => {
-              const m = recipeMacros(data, r);
-              return (
-                <li key={r.id} className="w-[184px] shrink-0">
-                  <button type="button" onClick={() => setOpen(r)} className="press block w-full text-left" data-my-dish={r.id}>
-                    <RecipeCover recipe={r} size="full" className="aspect-[4/3] w-full shadow-soft" rounded="rounded-[18px]" />
-                    <span className="mt-2 line-clamp-2 text-[15px] font-bold leading-snug tracking-[-0.01em]">{recipeTitle(r)}</span>
-                    <span className="tabular block text-[12px] text-ink3">{n0(m.kcal)} kcal/ración</span>
-                  </button>
-                </li>
-              );
-            })}
+            {mine.slice(0, 10).map((r) => (
+              <li key={r.id} className="w-[150px] shrink-0">
+                <RailCard recipe={r} meta={`${n0(recipeMacros(data, r).kcal)} kcal/ración`} onOpen={() => setOpen(r)} dataAttr={{ 'data-my-dish': r.id }} />
+              </li>
+            ))}
           </ul>
         </section>
       )}
 
       {browsing && (
         <div className="mb-6 space-y-8" data-collections>
-          {COLLECTIONS.map((c) => {
+          {COLLECTIONS.filter((c) => FEATURED.includes(c.id)).map((c) => {
             const items = c.pick(data, library);
             if (items.length < 3) return null;
             return (
               <section key={c.id} aria-labelledby={`col-${c.id}`}>
-                <div className="mb-2 flex items-end justify-between gap-2">
-                  <div className="min-w-0">
-                    <h2 id={`col-${c.id}`} className="text-[20px] font-bold tracking-[-0.02em]">{c.title}</h2>
-                    <p className="truncate text-[13px] text-ink3">{c.subtitle}</p>
-                  </div>
-                  <button type="button" className="inline-flex shrink-0 items-center text-[14px] font-semibold text-accent" onClick={() => set('collection', c.id)} data-collection={c.id}>
-                    Ver {items.length} <ChevronRight size={16} />
-                  </button>
-                </div>
+                <RailHeader id={`col-${c.id}`} title={c.title} subtitle={c.subtitle} action={{ label: `Ver ${items.length}`, onClick: () => set('collection', c.id), data: c.id }} />
                 <ul className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" data-no-swipe>
-                  {items.slice(0, 10).map((r) => {
-                    const m = recipeMacros(data, r);
-                    return (
-                      <li key={r.id} className="w-[184px] shrink-0">
-                        <button type="button" onClick={() => setOpen(r)} className="press block w-full text-left">
-                          <RecipeCover recipe={r} size="full" className="aspect-[4/3] w-full shadow-soft" rounded="rounded-[18px]" />
-                          <span className="mt-2 line-clamp-2 text-[15px] font-bold leading-snug tracking-[-0.01em]">{recipeTitle(r)}</span>
-                          <span className="tabular block text-[12px] text-ink3">{n0(m.kcal)} kcal · {r.minutes} min</span>
-                        </button>
-                      </li>
-                    );
-                  })}
+                  {items.slice(0, 8).map((r) => (
+                    <li key={r.id} className="w-[150px] shrink-0">
+                      <RailCard recipe={r} meta={`${n0(recipeMacros(data, r).kcal)} kcal · ${r.minutes} min`} onOpen={() => setOpen(r)} />
+                    </li>
+                  ))}
                 </ul>
               </section>
             );
           })}
-          <h2 className="text-[20px] font-bold tracking-[-0.02em]">Todas las recetas</h2>
+          {/* el resto de colecciones, como atajos */}
+          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" data-no-swipe>
+            {COLLECTIONS.filter((c) => !FEATURED.includes(c.id)).map((c) => (
+              <button key={c.id} type="button" onClick={() => set('collection', c.id)} className="press inline-flex h-10 shrink-0 items-center gap-1 rounded-full bg-accentSoft px-4 text-[14px] font-semibold text-accent-deep" data-collection={c.id}>
+                {c.title} <ChevronRight size={15} />
+              </button>
+            ))}
+          </div>
+          <h2 className="pt-2 text-[22px] font-bold tracking-[-0.02em]">Todas las recetas</h2>
         </div>
       )}
 
@@ -308,7 +329,7 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
         <span className="tabular" data-result-count>{list.length} {list.length === 1 ? 'receta' : 'recetas'}</span>
         <label className="flex items-center gap-1.5">
           <span>Ordenar</span>
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-9 rounded-[10px] bg-surface2 px-2 text-[15px] text-ink">
+          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-9 rounded-[10px] bg-surface2 px-2 text-[16px] text-ink">
             <option value="recomendadas">Recomendadas</option>
             <option value="tiempo">Menos tiempo</option>
             <option value="kcal">Menos calorías</option>
@@ -355,40 +376,15 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
         </Card>
       ) : (
         <>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" data-recipe-list>
-            {list.slice(0, shown).map((r) => {
-              const m = recipeMacros(data, r);
-              const fit = recipeFit(data, r, data.profile);
-              const fav = data.favorites.recipes.includes(r.id);
-              const kind = kindOf(r);
-              return (
-                <li key={r.id} className="min-w-0">
-                  <button type="button" onClick={() => setOpen(r)} className="press block w-full overflow-hidden rounded-[20px] bg-surface text-left shadow-card ring-1 ring-black/[0.03] dark:ring-white/[0.06]" data-recipe={r.id}>
-                    <span className="relative block">
-                      <RecipeCover recipe={r} size="full" rounded="rounded-none" className="aspect-[4/3] w-full" />
-                      <span className="tabular absolute left-2 top-2 rounded-full bg-surface/90 px-2 py-0.5 text-[12px] font-bold text-ink shadow-soft backdrop-blur">{n0(m.kcal)} kcal</span>
-                      {fav && <Heart size={16} className="absolute right-2.5 top-2.5 fill-danger text-danger drop-shadow" aria-label="Favorita" />}
-                    </span>
-                    <span className="block p-3">
-                      <span className="line-clamp-2 min-h-[2.6em] text-[15px] font-bold leading-snug tracking-[-0.01em]">{recipeTitle(r)}</span>
-                      <span className="tabular mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] text-ink2">
-                        <span className="text-protein">P {n0(m.protein)} g</span>
-                        {r.minutes > 0 && <span className="inline-flex items-center gap-0.5 text-ink3"><Clock size={11} />{r.minutes} min</span>}
-                      </span>
-                      <span className="mt-1.5 flex flex-wrap gap-1">
-                        {r.custom ? <Badge tone="accent">Mi plato</Badge> : <Badge>{kind ? MEAL_KIND_LABEL[kind] : CATEGORY_META[r.category].label}</Badge>}
-                        {!fit.ok && <Badge tone="danger">{fit.reasons[0]}</Badge>}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3" data-recipe-list>
+            {list.slice(0, shown).map((r) => (
+              <li key={r.id} className="min-w-0">
+                <RecipeRow recipe={r} onOpen={() => setOpen(r)} />
+              </li>
+            ))}
           </ul>
           {list.length > shown && (
-            <Button variant="secondary" className="mt-4 w-full" onClick={() => setShown((n) => n + 30)} data-show-more>
-              Ver más recetas ({list.length - shown})
-            </Button>
+            <LoadMore onMore={() => setShown((n) => n + 30)} remaining={list.length - shown} />
           )}
         </>
       )}
@@ -527,5 +523,77 @@ function CreateFromQuery({ query, onCreate }: { query: string; onCreate: () => v
         <span className="block text-[13px] text-ink2">Con tus ingredientes y cantidades</span>
       </span>
     </button>
+  );
+}
+
+function RailHeader({ id, title, subtitle, action }: { id: string; title: string; subtitle?: string; action?: { label: string; onClick: () => void; data?: string } }) {
+  return (
+    <div className="mb-2.5 flex items-end justify-between gap-2">
+      <div className="min-w-0">
+        <h2 id={id} className="text-[20px] font-bold tracking-[-0.02em]">{title}</h2>
+        {subtitle && <p className="truncate text-[13px] text-ink3">{subtitle}</p>}
+      </div>
+      {action && (
+        <button type="button" className="inline-flex shrink-0 items-center text-[14px] font-semibold text-accent" onClick={action.onClick} data-collection={action.data}>
+          {action.label} <ChevronRight size={16} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Tarjeta de las filas horizontales: portada cuadrada, nombre y un dato. */
+function RailCard({ recipe, meta, onOpen, dataAttr }: { recipe: Recipe; meta: string; onOpen: () => void; dataAttr?: Record<string, string> }) {
+  return (
+    <button type="button" onClick={onOpen} className="press block w-full text-left" {...dataAttr}>
+      <RecipeCover recipe={recipe} size="full" className="aspect-square w-full" rounded="rounded-[18px]" />
+      <span className="mt-2 line-clamp-2 text-[14px] font-semibold leading-snug">{recipeTitle(recipe)}</span>
+      <span className="tabular block text-[12px] text-ink3">{meta}</span>
+    </button>
+  );
+}
+
+/** Fila compacta de la lista completa: se ven muchas más recetas de un vistazo. */
+function RecipeRow({ recipe: r, onOpen }: { recipe: Recipe; onOpen: () => void }) {
+  const data = useData();
+  const m = recipeMacros(data, r);
+  const fit = recipeFit(data, r, data.profile);
+  const fav = data.favorites.recipes.includes(r.id);
+  const kind = kindOf(r);
+  return (
+    <button type="button" onClick={onOpen} className="press flex w-full items-center gap-3 rounded-[18px] bg-surface p-2 pr-3 text-left shadow-card ring-1 ring-black/[0.03] dark:ring-white/[0.06]" data-recipe={r.id}>
+      <RecipeCover recipe={r} size={64} rounded="rounded-[14px]" />
+      <span className="min-w-0 flex-1">
+        <span className="line-clamp-2 text-[15px] font-semibold leading-snug">{recipeTitle(r)}</span>
+        <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-ink3">
+          <span>{r.custom ? 'Mi plato' : kind ? MEAL_KIND_LABEL[kind] : CATEGORY_META[r.category].label}</span>
+          {r.minutes > 0 && <span className="inline-flex items-center gap-0.5"><Clock size={11} />{r.minutes} min</span>}
+          {fav && <Heart size={12} className="fill-danger text-danger" aria-label="Favorita" />}
+          {!fit.ok && <span className="font-semibold text-danger">{fit.reasons[0]}</span>}
+        </span>
+      </span>
+      <span className="tabular shrink-0 text-right">
+        <span className="block text-[16px] font-bold leading-none">{n0(m.kcal)}</span>
+        <span className="block text-[11px] text-ink3">kcal</span>
+        <span className="mt-1 block text-[11px] font-semibold text-protein">P {n0(m.protein)} g</span>
+      </span>
+    </button>
+  );
+}
+
+/** Carga más recetas al llegar al final de la lista (y botón por si acaso). */
+function LoadMore({ onMore, remaining }: { onMore: () => void; remaining: number }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((e) => e[0]?.isIntersecting && onMore(), { rootMargin: '600px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [onMore]);
+  return (
+    <Button ref={ref} variant="secondary" className="mt-4 w-full" onClick={onMore} data-show-more>
+      Ver más recetas ({remaining})
+    </Button>
   );
 }

@@ -57,11 +57,11 @@ export function RecommendedRail({ date, slot, onOpen, onSeeAll, limit = 8, title
             >
               <div className="relative">
                 <RecipeCover recipe={r.recipe} size="full" rounded="rounded-none" className="aspect-[4/3] w-full" />
-                <span className="tabular absolute left-3 top-3 rounded-full bg-surface/90 px-2.5 py-1 text-[13px] font-bold text-ink shadow-soft backdrop-blur" data-rec-kcal>
+                <span className="tabular absolute left-3 top-3 rounded-full bg-surface/90 px-2.5 py-1 text-[13px] font-bold text-ink shadow-soft" data-rec-kcal>
                   {n0(r.macros.kcal)} kcal
                 </span>
                 {kind && (
-                  <span className="absolute right-3 top-3 rounded-full bg-ink/75 px-2.5 py-1 text-[12px] font-semibold text-bg backdrop-blur">{MEAL_KIND_LABEL[kind]}</span>
+                  <span className="absolute right-3 top-3 rounded-full bg-ink/80 px-2.5 py-1 text-[12px] font-semibold text-bg">{MEAL_KIND_LABEL[kind]}</span>
                 )}
               </div>
               <div className="p-4">

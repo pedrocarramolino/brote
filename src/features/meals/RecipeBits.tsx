@@ -34,7 +34,7 @@ export function RecipeCover({ recipe, size = 56, className, rounded = 'rounded-[
     >
       <Icon size={iconSize} strokeWidth={1.6} className="recipe-cover-icon relative" />
       {labelled && (
-        <span className="absolute bottom-2 right-2 rounded-full bg-surface/85 px-2 py-0.5 text-[11px] font-semibold text-ink2 backdrop-blur" data-cover-illustration>
+        <span className="absolute bottom-2 right-2 rounded-full bg-surface/95 px-2 py-0.5 text-[11px] font-semibold text-ink2" data-cover-illustration>
           Ilustración · sin foto real
         </span>
       )}

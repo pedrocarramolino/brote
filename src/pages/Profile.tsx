@@ -121,7 +121,7 @@ export function ProfilePage({ section }: { section: string | null }) {
       </Card>
 
       {prefsChanged && (
-        <div className="sticky top-3 z-20 mt-4 flex items-center gap-3 rounded-[16px] bg-ink px-4 py-3 text-surface shadow-float">
+        <div className="sticky top-[calc(env(safe-area-inset-top)+12px)] z-20 mt-4 flex items-center gap-3 rounded-[16px] bg-ink px-4 py-3 text-surface shadow-float">
           <RefreshCw size={18} className="shrink-0" />
           <p className="flex-1 text-[14px]">Has cambiado preferencias que afectan al menú. Los días ya generados no cambian hasta que los actualices.</p>
           <Button size="sm" variant="primary" onClick={regenerate}>Actualizar menú</Button>
