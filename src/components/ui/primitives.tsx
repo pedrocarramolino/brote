@@ -69,7 +69,7 @@ export function IconButton({ label, children, className, variant = 'ghost', ...r
 
 export function Card({ className, children, as: As = 'section', ...rest }: { className?: string; children: ReactNode; as?: 'section' | 'div' | 'article'; [k: string]: unknown }) {
   return (
-    <As className={cx('rounded-xl2 bg-surface shadow-card ring-1 ring-line/60', className)} {...rest}>
+    <As className={cx('rounded-xl2 bg-surface shadow-card ring-1 ring-black/[0.03] dark:ring-white/[0.06]', className)} {...rest}>
       {children}
     </As>
   );
@@ -77,8 +77,8 @@ export function Card({ className, children, as: As = 'section', ...rest }: { cla
 
 export function SectionTitle({ children, action, id }: { children: ReactNode; action?: ReactNode; id?: string }) {
   return (
-    <div className="mb-2 mt-7 flex items-end justify-between gap-3 px-1 first:mt-0">
-      <h2 id={id} className="text-[20px] font-bold tracking-tight lg:text-[19px]">{children}</h2>
+    <div className="mb-3 mt-9 flex items-end justify-between gap-3 px-1 first:mt-0">
+      <h2 id={id} className="text-[22px] font-bold tracking-[-0.02em] lg:text-[20px]">{children}</h2>
       {action}
     </div>
   );
@@ -175,7 +175,7 @@ export function Chip({ selected, onClick, children, className }: { selected: boo
       onClick={onClick}
       className={cx(
         'press inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[15px] font-medium ring-1 transition-colors',
-        selected ? 'bg-accent text-accentInk ring-accent' : 'bg-surface text-ink ring-line hover:bg-surface2',
+        selected ? 'bg-ink text-bg ring-ink' : 'bg-surface text-ink shadow-soft ring-black/[0.04] hover:bg-surface2 dark:ring-white/[0.08]',
         className,
       )}
     >

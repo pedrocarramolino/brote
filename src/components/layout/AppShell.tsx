@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { Activity, BookOpen, CalendarDays, ChartLine, House, ShoppingBasket, UserRound, type LucideIcon } from 'lucide-react';
+import { Activity, CalendarDays, ChartLine, ChefHat, House, ShoppingBasket, UserRound, type LucideIcon } from 'lucide-react';
 import { navigate, tabOf, type Route } from '../../lib/router';
 import { useSwipeTabs } from '../../hooks/useSwipeTabs';
 import { cx } from '../ui/primitives';
@@ -7,19 +7,19 @@ import { useStore } from '../../store/AppStore';
 import { Logo } from './Logo';
 
 const PRIMARY: { route: Route; label: string; icon: LucideIcon }[] = [
-  { route: 'hoy', label: 'Hoy', icon: House },
+  { route: 'hoy', label: 'Inicio', icon: House },
+  { route: 'recetas', label: 'Cocina', icon: ChefHat },
   { route: 'plan', label: 'Plan', icon: CalendarDays },
   { route: 'progreso', label: 'Progreso', icon: ChartLine },
-  { route: 'compra', label: 'Compra', icon: ShoppingBasket },
   { route: 'perfil', label: 'Perfil', icon: UserRound },
 ];
 
 const SECONDARY: { route: Route; label: string; icon: LucideIcon }[] = [
-  { route: 'recetas', label: 'Recetas', icon: BookOpen },
+  { route: 'compra', label: 'Lista de la compra', icon: ShoppingBasket },
   { route: 'actividad', label: 'Actividad física', icon: Activity },
 ];
 
-/** En móvil, Actividad cuelga de Perfil; en la barra se resalta Perfil. */
+/** En móvil, Actividad cuelga de Perfil y la compra de Plan. */
 const tabFor = tabOf;
 
 export function AppShell({ route, children }: { route: Route; children: ReactNode }) {
@@ -53,7 +53,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
         </div>
       </aside>
 
-      <main ref={mainRef} id="contenido" className="min-w-0 flex-1 touch-pan-y pb-[calc(84px+env(safe-area-inset-bottom))] lg:pb-10">
+      <main ref={mainRef} id="contenido" className="min-w-0 flex-1 touch-pan-y pb-[calc(100px+env(safe-area-inset-bottom))] lg:pb-10">
         <div ref={pageRef} key={route} className="anim-page mx-auto w-full min-w-0 max-w-[1120px] pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))] pt-[max(16px,env(safe-area-inset-top))] sm:pl-[max(24px,env(safe-area-inset-left))] sm:pr-[max(24px,env(safe-area-inset-right))] lg:px-10 lg:pt-8">
           {children}
         </div>
@@ -63,8 +63,8 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
       {/* Franja opaca bajo la barra de estado: el contenido no se desliza por detrás del notch */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-bg lg:hidden" />
 
-      <nav aria-label="Secciones principales" className="material-bar safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line/70 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:hidden">
-        <ul className="mx-auto flex max-w-xl">
+      <nav aria-label="Secciones principales" className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pl-[max(12px,env(safe-area-inset-left))] pr-[max(12px,env(safe-area-inset-right))] lg:hidden" data-tabbar>
+        <ul className="material-bar relative mx-auto flex max-w-md items-stretch gap-1 overflow-hidden rounded-[26px] p-1.5 shadow-float ring-1 ring-black/[0.05] dark:ring-white/[0.08]">
           {PRIMARY.map(({ route: r, label, icon: Icon }) => {
             const active = tabFor(route) === r;
             return (
@@ -72,14 +72,17 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
                 <a
                   href={`#/${r}`}
                   aria-current={active ? 'page' : undefined}
-                  className={cx('flex h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors', active ? 'text-accent' : 'text-ink3')}
+                  className={cx(
+                    'press flex h-[52px] flex-col items-center justify-center gap-[3px] rounded-[20px] text-[11px] font-semibold tracking-[-0.01em] transition-colors',
+                    active ? 'bg-accentSoft text-accent-deep' : 'text-ink3 hover:text-ink2',
+                  )}
                   onClick={(e) => {
                     e.preventDefault();
                     navigate(r);
                     window.scrollTo({ top: 0 });
                   }}
                 >
-                  <Icon size={24} strokeWidth={active ? 2.3 : 1.8} />
+                  <Icon size={22} strokeWidth={active ? 2.3 : 1.9} />
                   <span>{label}</span>
                 </a>
               </li>
@@ -114,11 +117,11 @@ function SideLink({ route, label, icon: Icon, active }: { route: Route; label: s
 
 export function PageHeader({ title, subtitle, actions, eyebrow }: { title: string; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode }) {
   return (
-    <header className="mb-5 flex items-end justify-between gap-3 lg:mb-7">
+    <header className="mb-6 flex items-end justify-between gap-3 pt-1 lg:mb-8">
       <div className="min-w-0">
-        {eyebrow && <div className="mb-0.5 text-[14px] font-semibold text-ink3">{eyebrow}</div>}
-        <h1 className="text-balance break-words text-[28px] font-bold leading-[1.15] tracking-[-0.02em] sm:text-[32px] lg:text-[30px]">{title}</h1>
-        {subtitle && <div className="mt-0.5 text-[15px] text-ink2">{subtitle}</div>}
+        {eyebrow && <div className="mb-1 text-[14px] font-semibold text-ink3">{eyebrow}</div>}
+        <h1 className="text-balance break-words text-[32px] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[36px] lg:text-[32px]">{title}</h1>
+        {subtitle && <div className="mt-1 text-[15px] text-ink2">{subtitle}</div>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-1.5">{actions}</div>}
     </header>

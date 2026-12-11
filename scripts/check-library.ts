@@ -16,6 +16,8 @@ import { DESAYUNOS_V6 } from '../src/data/recipeLibrary/v6/desayunos';
 import { CENAS_LIGERAS_V6 } from '../src/data/recipeLibrary/v6/cenasLigeras';
 import { getFood } from '../src/services/catalog';
 import { PANTRY_STARTERS, cookableRecipes, pantryMatch } from '../src/services/pantry';
+import { mealProfile } from '../src/data/recipeLibrary/mealKind';
+import { kindOf, recommend, slotBudget } from '../src/services/recommend';
 import { getRecipe } from '../src/services/catalog';
 import CURATED from '../src/data/foodDb/curated.json';
 import { starchGrams, vegGrams } from '../src/data/recipeLibrary/mediterranean';
@@ -377,6 +379,50 @@ simulate('sin pescado ni lactosa, 30 min', { allergies: ['pescado', 'marisco', '
   if (!(full.length === 0 && partial.join() === 'tomate,pan' && withSub.length === 0)) problems.push('Despensa: lo que tienes en casa no cuenta bien (el aceite, o pan integral por pan)');
   if (!(!within0 && within0b && within2)) problems.push('Despensa: «puedes hacerla ya» o «te falta poco» no cuadra con los ingredientes');
   if (!(pavoNoPollo.includes('pollo'))) problems.push('Despensa: el pavo no debe sustituir al pollo');
+}
+
+// Comida o cena por composición: nada contundente para cenar, nada demasiado ligero como comida principal
+{
+  const mains = RECIPE_LIBRARY.filter((r) => r.category === 'comida' || r.category === 'cena');
+  const byKind = mains.reduce<Record<string, number>>((a, r) => ((a[r.mealKind ?? '?'] = (a[r.mealKind ?? '?'] ?? 0) + 1), a), {});
+  const noKind = mains.filter((r) => !r.mealKind).map((r) => r.id);
+  const heavyDinner = mains.filter((r) => r.slots.includes('cena')).filter((r) => { const p = mealProfile(r); return p.kcal >= 650 || p.dryCereal >= 60 || p.dryLegume >= 55; }).map((r) => r.id);
+  const lightLunch = mains.filter((r) => r.slots.includes('comida') && r.mealKind === 'cena').map((r) => r.id);
+  const kindOf = (id: string) => RECIPE_LIBRARY.find((r) => r.id === id)?.mealKind;
+  const samples: [string, string][] = [['es-paella-valenciana', 'comida'], ['es-lentejas-estofadas-verduras', 'comida'], ['es-cl-lubina-vapor-verduras', 'cena'], ['es-crema-de-calabacin-con-huevo', 'cena'], ['tortilla-calabacin', 'cena']];
+  const wrong = samples.filter(([id, k]) => kindOf(id) !== k).map(([id, k]) => `${id}: ${kindOf(id)} (esperado ${k})`);
+  console.log(`\nComida o cena: ${JSON.stringify(byKind)} · ejemplos: ${samples.map(([id]) => `${id.replace(/^es-(cl-)?/, '')} → ${kindOf(id)}`).join(', ')}`);
+  if (noKind.length) problems.push(`Recetas de comida o cena sin clasificar: ${noKind.slice(0, 5).join(', ')}`);
+  if (heavyDinner.length) problems.push(`Platos contundentes propuestos para cenar: ${heavyDinner.slice(0, 8).join(', ')}`);
+  if (lightLunch.length) problems.push(`Cenas ligeras propuestas como comida: ${lightLunch.slice(0, 8).join(', ')}`);
+  if (wrong.length) problems.push(`Clasificación inesperada: ${wrong.join('; ')}`);
+}
+
+// Recomendaciones: momento del día, lo ya comido, raciones razonables y restricciones
+{
+  const date = '2026-12-11';
+  const mk = (over: Partial<UserProfile> = {}) => { const d = createUserData(baseProfile({ name: 'Rec', targets: { kcal: 2000, protein: 110 }, ...over } as Partial<UserProfile>)); d.plan = {}; return d; };
+  const empty = mk();
+  const dinner0 = recommend(empty, date, 'cena', 10);
+  const lunch0 = recommend(empty, date, 'comida', 10);
+  const full = mk();
+  full.log.push({ id: 'f1', date, slot: 'desayuno', foodId: 'pan', amount: 200, createdAt: '', method: 'manual' }, { id: 'f2', date, slot: 'comida', foodId: 'arroz', amount: 220, createdAt: '', method: 'manual' }, { id: 'f3', date, slot: 'comida', foodId: 'pollo', amount: 200, createdAt: '', method: 'manual' }, { id: 'f4', date, slot: 'comida', foodId: 'aceite', amount: 30, createdAt: '', method: 'manual' });
+  const dinnerFull = recommend(full, date, 'cena', 10);
+  const avg = (rs: { macros: { kcal: number } }[]) => rs.reduce((a, r) => a + r.macros.kcal, 0) / rs.length;
+  const eaten = mk();
+  eaten.log.push({ id: 'e1', date, slot: 'comida', foodId: '', amount: 1, recipeId: lunch0[0].recipe.id, snapshot: { name: 'x', perServing: { kcal: 600, protein: 30, carbs: 60, fat: 20 }, complete: true, at: '' }, createdAt: '', method: 'plato' });
+  const allergic = mk({ allergies: ['pescado', 'marisco'] });
+  const fishDinner = recommend(allergic, date, 'cena', 20).filter((r) => ['pescado_blanco', 'pescado_azul', 'atun', 'marisco'].includes(r.recipe.main));
+  const heavyDinner = [...dinner0, ...dinnerFull].filter((r) => kindOf(r.recipe) === 'comida');
+  const lightLunch = lunch0.filter((r) => kindOf(r.recipe) === 'cena');
+  const badPortion = [...dinner0, ...lunch0, ...dinnerFull].filter((r) => r.portion < 0.75 || r.portion > 1.25);
+  console.log(`\nRecomendaciones: comida ≈ ${Math.round(avg(lunch0))} kcal (objetivo ${slotBudget(empty, date, 'comida').kcal}), cena ≈ ${Math.round(avg(dinner0))} kcal; tras un día copioso la cena baja a ≈ ${Math.round(avg(dinnerFull))} kcal (objetivo ${slotBudget(full, date, 'cena').kcal})`);
+  if (heavyDinner.length) problems.push(`Se recomiendan platos de comida para cenar: ${heavyDinner.map((r) => r.recipe.id).join(', ')}`);
+  if (lightLunch.length) problems.push(`Se recomiendan cenas ligeras como comida: ${lightLunch.map((r) => r.recipe.id).join(', ')}`);
+  if (badPortion.length) problems.push('Raciones fuera de 0,75–1,25');
+  if (!(avg(dinnerFull) < avg(dinner0) - 80)) problems.push('La cena recomendada no tiene en cuenta lo ya comido');
+  if (recommend(eaten, date, 'comida', 10).some((r) => r.recipe.id === lunch0[0].recipe.id)) problems.push('Se recomienda una receta ya comida hoy');
+  if (fishDinner.length) problems.push('Se recomienda pescado o marisco con alergia');
 }
 
 if (RECIPE_LIBRARY.length < 500) problems.push(`Solo hay ${RECIPE_LIBRARY.length} recetas (mínimo 500)`);

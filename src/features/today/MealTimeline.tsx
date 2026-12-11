@@ -136,10 +136,10 @@ export function MealTimeline({ date, meals, onOpenRecipe, onSwap, onAddFood, onE
                       const m = logEntryMacros(data, l);
                       return (
                         <li key={l.id}>
-                          <button type="button" onClick={() => onEditLog(l)} className="flex min-h-[40px] w-full items-center justify-between gap-3 rounded-[8px] text-left text-[14px] hover:bg-surface2/60" data-log-entry={l.recipeId ? 'plato' : 'alimento'}>
+                          <button type="button" onClick={() => onEditLog(l)} className="flex min-h-[40px] w-full items-center justify-between gap-3 rounded-[8px] text-left text-[14px] hover:bg-surface2/60" data-log-entry={l.items ? 'puntual' : l.recipeId ? 'plato' : 'alimento'}>
                             <span className="min-w-0 truncate">
                               <span className="font-medium">{l.snapshot ? l.snapshot.name : f?.name ?? 'Alimento eliminado'}</span>
-                              <span className="tabular text-ink3"> · {l.quick ? 'a mano' : l.snapshot ? servingsLabel(l.amount) : l.unit && l.quantity ? `${qtyLabel(l.quantity, l.unit)} · ${n0(l.amount)} ${f?.unit ?? ''}` : `${n0(l.amount)} ${f?.unit ?? ''}`}</span>
+                              <span className="tabular text-ink3"> · {l.items ? `${l.items.length} ${l.items.length === 1 ? 'ingrediente' : 'ingredientes'}` : l.quick ? 'a mano' : l.snapshot ? servingsLabel(l.amount) : l.unit && l.quantity ? `${qtyLabel(l.quantity, l.unit)} · ${n0(l.amount)} ${f?.unit ?? ''}` : `${n0(l.amount)} ${f?.unit ?? ''}`}</span>
                             </span>
                             <span className="tabular shrink-0 text-ink2">{m ? `${n0(m.kcal)} kcal` : '—'}</span>
                           </button>
@@ -199,7 +199,7 @@ function SnackCard({ date, onAdd, onEditLog }: { date: ISODate; onAdd: () => voi
                     <button type="button" onClick={() => onEditLog(l)} className="flex min-h-[40px] w-full items-center justify-between gap-3 rounded-[8px] text-left text-[14px] hover:bg-surface2/60" data-snack-entry>
                       <span className="min-w-0 truncate">
                         <span className="font-medium">{l.snapshot ? l.snapshot.name : f?.name ?? 'Alimento eliminado'}</span>
-                        <span className="tabular text-ink3"> · {l.quick ? 'a mano' : l.snapshot ? servingsLabel(l.amount) : l.unit && l.quantity ? `${qtyLabel(l.quantity, l.unit)} · ${n0(l.amount)} ${f?.unit ?? ''}` : `${n0(l.amount)} ${f?.unit ?? ''}`}</span>
+                        <span className="tabular text-ink3"> · {l.items ? `${l.items.length} ${l.items.length === 1 ? 'ingrediente' : 'ingredientes'}` : l.quick ? 'a mano' : l.snapshot ? servingsLabel(l.amount) : l.unit && l.quantity ? `${qtyLabel(l.quantity, l.unit)} · ${n0(l.amount)} ${f?.unit ?? ''}` : `${n0(l.amount)} ${f?.unit ?? ''}`}</span>
                       </span>
                       <span className="tabular shrink-0 text-ink2">{m ? `${n0(m.kcal)} kcal` : '—'}</span>
                     </button>

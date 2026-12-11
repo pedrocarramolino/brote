@@ -50,7 +50,7 @@ export function Bars({ data, unit, target, max, height = 180, digits = 0, target
         <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap="28%">
           <CartesianGrid vertical={false} stroke="rgb(var(--line))" strokeOpacity={0.6} />
           <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} minTickGap={8} interval="preserveStartEnd" />
-          <YAxis tick={AXIS} tickLine={false} axisLine={false} width={40} domain={[0, max ?? 'auto']} tickFormatter={(v: number) => (v >= 1000 ? `${Math.round(v / 1000)} mil` : String(v))} />
+          <YAxis tick={AXIS} tickLine={false} axisLine={false} width={40} domain={[0, max ?? 'auto']} tickFormatter={(v: number) => v.toLocaleString('es-ES')} />
           <Tooltip content={<Tip unit={unit} digits={digits} />} cursor={{ fill: 'rgb(var(--surface-2))' }} />
           {target !== undefined && (
             <ReferenceLine y={target} stroke="rgb(var(--ink-3))" strokeDasharray="4 4" label={targetLabel ? { value: targetLabel, position: 'insideTopRight', fill: 'rgb(var(--ink-3))', fontSize: 11 } : undefined} />

@@ -88,7 +88,12 @@ export function ShoppingPage({ weekParam }: { weekParam: string | null }) {
   return (
     <>
       <PageHeader
-        title="Compra"
+        eyebrow={
+          <button type="button" onClick={() => navigate('plan')} className="-ml-1 inline-flex items-center gap-0.5 text-accent hover:underline" data-back-plan>
+            <ChevronLeft size={16} /> Plan
+          </button>
+        }
+        title="Lista de la compra"
         subtitle={`Generada desde el menú · ${formatWeekRange(monday)}`}
         actions={
           <>

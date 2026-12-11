@@ -114,6 +114,9 @@ export type MainIngredient =
 export type Cuisine = 'espanola' | 'mediterranea' | 'italiana' | 'mexicana' | 'asiatica' | 'americana' | 'internacional';
 export type RecipeTag = 'rapida' | 'batch' | 'sin_coccion' | 'alta_proteina' | 'ligera' | 'cuchara' | 'horno' | 'dulce' | 'tradicional' | 'internacional';
 
+/** Momento principal para el que es apropiada una receta de comida o cena. */
+export type MealKind = 'comida' | 'cena' | 'ambas';
+
 export interface Recipe {
   id: string;
   /** nombre comercial, corto y con gancho («Pollo Power Bowl») */
@@ -124,6 +127,12 @@ export interface Recipe {
   cuisine?: Cuisine;
   /** franjas del día en las que el planificador puede usarla */
   slots: MealSlot[];
+  /**
+   * Comida o cena según su composición (energía, hidratos, grasa): «comida» para platos
+   * contundentes, «cena» para platos ligeros y «ambas» cuando encaja en los dos momentos.
+   * Lo calcula la biblioteca al cargar (data/recipeLibrary/mealKind.ts).
+   */
+  mealKind?: MealKind;
   /** categoría principal en la biblioteca */
   category: RecipeCategory;
   difficulty: Difficulty;
@@ -237,6 +246,18 @@ export interface MealReplacement {
   at: string;
 }
 
+/** Ingrediente de una comida puntual («Hoy he comido…»). */
+export interface MealItem {
+  foodId: string;
+  /** cantidad tal y como la escribió el usuario */
+  quantity: number;
+  unit: QtyUnit;
+  /** g/ml */
+  amount: number;
+  /** valores por 100 g/ml al registrarla (lo ya comido no cambia si luego se corrige la base) */
+  per100: Macros;
+}
+
 export interface FoodLogEntry {
   id: string;
   date: ISODate;
@@ -249,7 +270,7 @@ export interface FoodLogEntry {
   quantity?: number;
   unit?: QtyUnit;
   createdAt: string;
-  method: 'manual' | 'foto-demo' | 'texto-demo' | 'texto-ia' | 'foto-ia' | 'plato';
+  method: 'manual' | 'foto-demo' | 'texto-demo' | 'texto-ia' | 'foto-ia' | 'plato' | 'puntual';
   /** plato de «Mis platos» registrado */
   recipeId?: string;
   /** valores del plato en el momento del registro: el historial no cambia si luego se edita el plato */
@@ -263,6 +284,14 @@ export interface FoodLogEntry {
   snack?: boolean;
   /** registro «solo calorías» introducido a mano (sin alimento): los valores van en `snapshot` × amount (1) */
   quick?: boolean;
+  /**
+   * «Hoy he comido…»: comida puntual con varios ingredientes. Se registra como UN registro (amount 1)
+   * cuyos valores totales van en `snapshot`; aquí quedan los ingredientes con su cantidad y sus valores
+   * por 100 g/ml del momento. NO crea un plato: solo si el usuario pulsa «Guardar como plato».
+   */
+  items?: MealItem[];
+  /** plato de «Mis platos» creado a partir de esta comida (si el usuario la guardó) */
+  savedDishId?: string;
   demo?: boolean;
 }
 

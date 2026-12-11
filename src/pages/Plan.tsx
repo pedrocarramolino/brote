@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeftRight, BookOpen, CheckCheck, ChevronLeft, ChevronRight, Clock, Info, Lock, Plus, RefreshCw, Refrigerator, Shuffle } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, CheckCheck, ChevronLeft, ChevronRight, Clock, Info, Lock, Plus, RefreshCw, Refrigerator, ShoppingBasket, Shuffle } from 'lucide-react';
 import type { PlannedMeal, Recipe } from '../types';
 import { PageHeader } from '../components/layout/AppShell';
 import { Button, Card, EmptyState, IconButton, ProgressBar, SectionTitle, cx } from '../components/ui/primitives';
@@ -69,9 +69,14 @@ export function PlanPage({ dateParam }: { dateParam: string | null }) {
         title="Plan"
         subtitle="Tu menú semanal, recetas y sustituciones"
         actions={
-          <IconButton label="Mi despensa: qué puedo cocinar" variant="secondary" onClick={() => navigate('recetas', { despensa: '1' })}>
-            <Refrigerator size={20} />
-          </IconButton>
+          <>
+            <IconButton label="Mi despensa: qué puedo cocinar" variant="secondary" onClick={() => navigate('recetas', { despensa: '1' })}>
+              <Refrigerator size={20} />
+            </IconButton>
+            <IconButton label="Lista de la compra" variant="secondary" onClick={() => navigate('compra')} data-open-shopping>
+              <ShoppingBasket size={20} />
+            </IconButton>
+          </>
         }
       />
 

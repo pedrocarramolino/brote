@@ -11,6 +11,7 @@ import { dayHabits, mealAdherence, trackingStart } from '../services/habits';
 import { HABIT_ICONS } from '../components/ui/icons';
 import { Bars, TrendLine, type Point } from '../features/progress/Charts';
 import { MeasurementSheet, MEASURES, RecordsSheet, WeightSheet } from '../features/progress/EntrySheets';
+import { NutritionProgress } from '../features/progress/NutritionProgress';
 
 type Period = '7' | '30' | '90' | '180';
 const PERIODS: { value: Period; label: string }[] = [
@@ -130,13 +131,13 @@ export function ProgressPage() {
 
   return (
     <>
-      <PageHeader title="Progreso" subtitle="Tendencias de tus registros" />
+      <PageHeader title="Progreso" subtitle="Peso, alimentación y hábitos" />
 
       <Segmented className="mb-5 max-w-md" label="Periodo" value={period} onChange={setPeriod} options={PERIODS} />
 
       {/* Resumen semanal y mensual */}
       <Card className="mb-5 p-5">
-        <h2 className="mb-3 text-[17px] font-bold">Esta semana <span className="font-medium text-ink3">· frente a la anterior</span></h2>
+        <h2 className="mb-4 text-[20px] font-bold tracking-[-0.02em]">Esta semana <span className="text-[15px] font-medium text-ink3">· frente a la anterior</span></h2>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <Stat label="Plan cumplido" value={cur.adh !== null ? `${cur.adh} %` : '—'} sub={prev.adh !== null ? `Anterior: ${prev.adh} %` : undefined} />
           <Stat label="Hábitos" value={cur.habits !== null ? `${cur.habits} %` : '—'} sub={prev.habits !== null ? `Anterior: ${prev.habits} %` : undefined} />
@@ -147,6 +148,8 @@ export function ProgressPage() {
           En lo que va de mes: plan cumplido {month.adh !== null ? `${month.adh} %` : '—'} · hábitos {month.habits !== null ? `${month.habits} %` : '—'} · {n0(month.minutes)} min de actividad.
         </p>
       </Card>
+
+      <NutritionProgress data={data} range={range} today={today} start={start} series={series} />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Peso */}

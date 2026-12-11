@@ -30,6 +30,9 @@ Al abrirla por primera vez puedes **crear tu perfil** (cuestionario de 7 pasos, 
 | **Progreso** | Periodos 7 d / 1 m / 3 m / 6 m, peso, medidas, cumplimiento del plan, consistencia de hábitos, pasos y minutos de actividad; estados vacíos y aviso de que el peso no equivale a grasa |
 | **Actividad** | Plan semanal por tipo (casa, gimnasio, general, descanso) según la preferencia del usuario, rutinas demo, registro de sesiones con duración y observaciones, pasos, y calorías quemadas con actividad: objetivo diario calculado desde tu objetivo de ingesta y el déficit que quieras (o fijado a mano) y registro manual con varios apuntes al día |
 | **Despensa** | «¿Qué puedo cocinar?»: apuntas lo que tienes en casa y te muestra las recetas que puedes hacer ya o a las que les falta poco; se abre con la nevera de arriba a la derecha en Hoy y en Plan, y desde Perfil. El «+» de Hoy crea un plato propio. (El chat del asistente se quitó: en modo demostración no servía.) |
+| **Inicio** | Resumen del día (calorías consumidas, objetivo, restantes, macros, quemadas), accesos rápidos («Hoy he comido…», un alimento, picoteo), recetas recomendadas para la comida que toca según lo que ya has comido, comidas del día, hábitos y actividad |
+| **Hoy he comido…** | Registra una comida puntual con varios alimentos y cantidades; calcula calorías y macros al momento y la apunta en el día SIN crear un plato. Después puedes «Guardar como plato» si quieres |
+| **Cocina** | Recetas en tarjetas grandes, «Para ti ahora», búsqueda por nombre o ingrediente, Comidas y Cenas por clasificación nutricional, favoritas, rápidas, altas en proteína, bajas en calorías, Mis platos, raciones ajustables y «Registrar hoy» |
 | **Perfil** | Todos los datos del cuestionario editables, objetivos nutricionales opcionales (sin cálculos automáticos agresivos; botón de referencia UE etiquetado), hábitos, privacidad, exportación de datos, estado de integraciones |
 
 ## Arquitectura

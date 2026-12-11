@@ -8,7 +8,7 @@ import { BASE_FOODS } from '../foods';
  * los platos del usuario) y queda a la vista en sus ingredientes y pasos:
  * - comida sin verdura → se acompaña de ensalada de lechuga y tomate;
  * - comida sin hidratos → se acompaña de pan integral;
- * - cena ligera (sin hidratos, sin verdura o < 400 kcal) → solo se propone para cenar.
+ * Se aplica DESPUÉS de clasificar comida/cena (mealKind.ts) a toda receta que se propone a mediodía.
  */
 const foods = new Map(BASE_FOODS.map((f) => [f.id, f]));
 
@@ -26,7 +26,6 @@ const isVeg = (id: string) => {
   return !!f && f.category === 'verduras' && !FRUIT.has(id) && !NOT_VEG.has(id) && id !== 'patata' && id !== 'boniato';
 };
 const grams = (r: Recipe, pred: (id: string) => boolean) => r.ingredients.filter((i) => pred(i.foodId)).reduce((a, i) => a + i.amount, 0);
-const kcalOf = (r: Recipe) => r.ingredients.reduce((a, i) => a + ((foods.get(i.foodId)?.per100.kcal ?? 0) * i.amount) / 100, 0);
 
 /** Verdura (g por ración) de una receta, sin contar fruta, ajo ni hierbas. */
 export const vegGrams = (r: Recipe) => grams(r, isVeg);
@@ -61,12 +60,8 @@ export function mediterraneanMeal(r: Recipe): Recipe {
     for (const [id, g] of fix.add) r = { ...r, ingredients: add(r, id, g) };
     r = { ...r, steps: [...r.steps, fix.step] };
   }
-  // cenas ligeras: no se proponen como comida de mediodía
-  if (r.category === 'cena' && r.slots.includes('comida')) {
-    if (kcalOf(r) < 400 || vegGrams(r) < 60 || starchGrams(r) < 25) return { ...r, slots: r.slots.filter((s) => s !== 'comida') };
-    return r;
-  }
-  if (r.category !== 'comida') return r;
+  // toda receta que se propone a mediodía (por su clasificación, ver mealKind.ts) es un plato completo
+  if (!r.slots.includes('comida')) return r;
   let out = r;
   const extraSteps: string[] = [];
   if (vegGrams(out) < 60) {

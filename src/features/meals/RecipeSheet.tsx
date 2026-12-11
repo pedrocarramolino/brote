@@ -18,8 +18,9 @@ import { equivalencesFor } from '../../services/equivalences';
 import { ALLERGEN_LABELS } from '../../data/foods';
 import { n0, n1 } from '../../lib/format';
 import { MacroGrid, RecipeCover } from './RecipeBits';
+import { kindOf } from '../../services/recommend';
+import { MEAL_KIND_LABEL } from '../../data/recipeLibrary/mealKind';
 import { CATEGORY_META, CUISINE_LABEL, DIET_LABEL, DIFFICULTY_LABEL, MAIN_LABEL, QUALITY_TEXT, TAG_LABEL, dietLabels, ingredientsFiber, nutritionQuality, recipeTitle, sourceSummary } from '../../services/recipeMeta';
-import { Segmented } from '../../components/ui/primitives';
 import { useMealActions } from './useMealActions';
 
 interface Props {
@@ -43,17 +44,18 @@ export function RecipeSheet({ recipe, open, onClose, meal, onSwap, onAddToPlan, 
   const actions = useMealActions();
   const { toast, confirm } = useFeedback();
   const [openIng, setOpenIng] = useState<string | null>(null);
-  const [whole, setWhole] = useState(false);
+  // raciones a preparar (solo receta suelta): ingredientes y valores se recalculan
+  const [servings, setServings] = useState(1);
   // al restablecer una cantidad se vuelve a montar su editor con el valor de la receta
   const [qtyResets, setQtyResets] = useState(0);
   const [adding, setAdding] = useState(false);
   useEffect(() => setAdding(false), [meal?.id, open]);
-  useEffect(() => setWhole(false), [recipe?.id, open]);
+  useEffect(() => setServings(1), [recipe?.id, open]);
 
   if (!recipe) return null;
   const portion = meal?.portion ?? 1;
   // cantidades mostradas: la ración planificada, o la receta completa si se pide
-  const qty = meal ? portion : whole ? recipe.servings : 1;
+  const qty = meal ? portion : servings;
   // Ingredientes reales: con las sustituciones hechas en ESTA comida
   const editable = !!meal && meal.recipeId === recipe.id;
   const rows: EffectiveIngredient[] = editable ? mealIngredients(data, meal, { includeRemoved: true }) : recipe.ingredients.map((i) => ({ ...i }));
@@ -159,7 +161,7 @@ export function RecipeSheet({ recipe, open, onClose, meal, onSwap, onAddToPlan, 
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] text-ink2">
         {recipe.minutes > 0 && <span className="inline-flex items-center gap-1.5"><Clock size={16} /> {recipe.minutes} min</span>}
         <span className="inline-flex items-center gap-1.5"><Users size={16} /> {meal ? (portion === 1 ? '1 ración' : `${n1(portion)} raciones`) : `Receta para ${recipe.servings} ${recipe.servings === 1 ? 'ración' : 'raciones'}`}</span>
-        <span>{CATEGORY_META[recipe.category].label} · {DIFFICULTY_LABEL[recipe.difficulty]} · {MAIN_LABEL[recipe.main]}{recipe.cuisine ? ` · Cocina ${CUISINE_LABEL[recipe.cuisine].toLowerCase()}` : ''}</span>
+        <span>{kindOf(recipe) ? MEAL_KIND_LABEL[kindOf(recipe)!] : CATEGORY_META[recipe.category].label} · {DIFFICULTY_LABEL[recipe.difficulty]} · {MAIN_LABEL[recipe.main]}{recipe.cuisine ? ` · Cocina ${CUISINE_LABEL[recipe.cuisine].toLowerCase()}` : ''}</span>
       </div>
       <div className="mb-4 flex flex-wrap gap-1.5" data-recipe-tags>
         {fav && <Badge tone="accent">Favorita</Badge>}
@@ -193,14 +195,11 @@ export function RecipeSheet({ recipe, open, onClose, meal, onSwap, onAddToPlan, 
 
       <div className="mb-2 mt-6 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-[17px] font-bold">Ingredientes</h3>
-        {!meal && recipe.servings > 1 && (
-          <Segmented
-            className="w-full xs:w-auto"
-            label="Cantidades"
-            value={whole ? 'all' : 'one'}
-            onChange={(v) => setWhole(v === 'all')}
-            options={[{ value: 'one', label: '1 ración' }, { value: 'all', label: `${recipe.servings} raciones` }]}
-          />
+        {!meal && (
+          <div className="flex items-center gap-2" data-servings>
+            <span className="text-[14px] text-ink2">Raciones</span>
+            <Stepper label="raciones" value={servings} min={0.5} max={12} step={0.5} format={(v) => n1(v)} onChange={setServings} />
+          </div>
         )}
       </div>
       <ul className="divide-y divide-line/70 overflow-hidden rounded-[16px] bg-surface2/60 ring-1 ring-line/60">

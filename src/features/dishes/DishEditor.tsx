@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Camera, ChevronDown, ChevronLeft, ImageOff, Minus, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
-import type { Food, QtyUnit, Recipe } from '../../types';
+import type { Food, FoodLogEntry, ISODate, MealSlot, QtyUnit, Recipe } from '../../types';
 import { Sheet } from '../../components/ui/Sheet';
 import { Button, Chip, IconButton, Stepper, TextField, cx } from '../../components/ui/primitives';
 import { useFeedback } from '../../components/ui/Feedback';
 import { useData, useStore } from '../../store/AppStore';
-import { getFood } from '../../services/catalog';
+import { getFood, SLOT_META, slotsOrdered } from '../../services/catalog';
+import { buildMealEntry, upsertMealEntry } from '../../services/mealNow';
 import { nextQty } from '../meals/QuantityEditor';
 import { todayISO } from '../../lib/dates';
 import { n0, n1, parseDecimal, uid } from '../../lib/format';
@@ -20,8 +21,12 @@ import { useFoodSearch } from '../log/useFoodSearch';
 /**
  * «Crear mi plato»: nombre, ingredientes con cantidad y unidad, raciones y resumen
  * nutricional en tiempo real. Sirve también para editar un plato guardado.
+ *
+ * Con `mode="meal"` es «Hoy he comido…»: los mismos ingredientes y cantidades, pero se REGISTRA
+ * en el día como una comida puntual y no crea ningún plato (guardarlo como plato es opcional,
+ * después, con `onSaveMealAsDish`).
  */
-export function DishEditor({ open, onClose, recipe, onSaved, initialName, template, initialCategory }: {
+export function DishEditor({ open, onClose, recipe, onSaved, initialName, template, initialCategory, mode = 'dish', mealDate, mealSlot, mealEntry, onSaveMealAsDish }: {
   open: boolean;
   onClose: () => void;
   recipe?: Recipe | null;
@@ -32,7 +37,16 @@ export function DishEditor({ open, onClose, recipe, onSaved, initialName, templa
   template?: Recipe | null;
   /** categoría propuesta para un plato nuevo (p. ej. la de la comida que se está cambiando) */
   initialCategory?: DishDraft['category'];
+  /** 'meal' = «Hoy he comido…» (registro puntual, sin crear plato) */
+  mode?: 'dish' | 'meal';
+  mealDate?: ISODate;
+  mealSlot?: MealSlot;
+  /** comida puntual ya registrada que se está editando */
+  mealEntry?: FoodLogEntry | null;
+  /** «Guardar como plato» tras registrar (voluntario) */
+  onSaveMealAsDish?: (entryId: string) => void;
 }) {
+  const meal = mode === 'meal';
   const data = useData();
   const { mutate } = useStore();
   const { toast, confirm } = useFeedback();
@@ -44,11 +58,15 @@ export function DishEditor({ open, onClose, recipe, onSaved, initialName, templa
   const [more, setMore] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [slot, setSlot] = useState<MealSlot>('comida');
+  const [mealError, setMealError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    const d = recipe
+    const d = meal
+      ? { ...emptyDraft(), name: mealEntry?.snapshot?.name ?? '', items: (mealEntry?.items ?? []).map((i) => ({ foodId: i.foodId, quantity: i.quantity, unit: i.unit })) }
+      : recipe
       ? draftFromRecipe(recipe)
       : template
         ? { ...draftFromRecipe(template), id: undefined, name: `${template.title ?? template.name} (mi versión)`.slice(0, 80), imageUrl: undefined }
@@ -61,8 +79,10 @@ export function DishEditor({ open, onClose, recipe, onSaved, initialName, templa
     setMore(!!(recipe && (recipe.description || recipe.imageUrl || recipe.steps.length || recipe.minutes)));
     setShowErrors(false);
     setPhotoError(null);
+    setMealError(null);
+    setSlot(mealEntry?.slot ?? mealSlot ?? 'comida');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, recipe?.id, template?.id]);
+  }, [open, recipe?.id, template?.id, mealEntry?.id]);
 
   const nutrition = useMemo(() => dishNutrition(data, draft.items, draft.servings), [data, draft.items, draft.servings]);
   const errors = validateDraft(data, draft);
@@ -71,7 +91,7 @@ export function DishEditor({ open, onClose, recipe, onSaved, initialName, templa
 
   const close = async () => {
     if (view !== 'form') return setView('form');
-    if (dirty && !(await confirm({ title: 'Descartar cambios', message: 'Tienes cambios sin guardar en este plato.', confirmLabel: 'Descartar', destructive: true }))) return;
+    if (dirty && !(await confirm({ title: 'Descartar cambios', message: meal ? 'Lo que has añadido no se ha registrado.' : 'Tienes cambios sin guardar en este plato.', confirmLabel: 'Descartar', destructive: true }))) return;
     onClose();
   };
 
@@ -130,7 +150,21 @@ export function DishEditor({ open, onClose, recipe, onSaved, initialName, templa
     }
   };
 
+  /** «Hoy he comido…»: registra en el día (sin crear plato). */
+  const logMeal = () => {
+    if (!draft.items.length) return setMealError('Añade al menos un alimento.');
+    const { entry, invalid } = buildMealEntry(data, { date: mealDate ?? todayISO(), slot, items: draft.items, name: draft.name }, mealEntry ?? undefined);
+    if (invalid.length) return setMealError(`Revisa la cantidad de ${invalid.join(', ')}.`);
+    mutate((x) => upsertMealEntry(x, entry));
+    const kcal = n0(entry.snapshot!.perServing.kcal);
+    if (mealEntry) toast('Cambios guardados');
+    else
+      toast(`Registrado en ${SLOT_META[slot].label.toLowerCase()} · ${kcal} kcal`, onSaveMealAsDish ? { action: { label: 'Guardar como plato', onClick: () => onSaveMealAsDish(entry.id) } } : undefined);
+    onClose();
+  };
+
   const save = () => {
+    if (meal) return logMeal();
     if (errors.length) {
       setShowErrors(true);
       return;
@@ -151,23 +185,35 @@ export function DishEditor({ open, onClose, recipe, onSaved, initialName, templa
       onClose={close}
       size="lg"
       fill={view === 'pick'}
-      title={view === 'pick' ? (replacing !== null ? 'Sustituir ingrediente' : 'Añadir ingrediente') : view === 'newfood' ? 'Nuevo alimento' : recipe ? 'Editar plato' : template ? 'Mi versión' : 'Crear mi plato'}
-      subtitle={view === 'form' ? 'Ingredientes y cantidades del plato completo' : undefined}
+      title={view === 'pick' ? (replacing !== null ? 'Sustituir ingrediente' : 'Añadir ingrediente') : view === 'newfood' ? 'Nuevo alimento' : meal ? (mealEntry ? 'Editar lo que comí' : 'Hoy he comido…') : recipe ? 'Editar plato' : template ? 'Mi versión' : 'Crear mi plato'}
+      subtitle={view === 'form' ? (meal ? 'Se registra en tu día. No se guarda como plato.' : 'Ingredientes y cantidades del plato completo') : undefined}
       footer={
         view === 'form' ? (
           <div>
             <p className="tabular mb-2 text-center text-[13px] text-ink2" data-dish-footer>
               {draft.items.length ? (
-                <>
-                  <span className="font-semibold text-ink">{n0(nutrition.total.kcal)} kcal</span> en total · <span className="font-semibold text-ink">{n0(nutrition.perServing.kcal)} kcal</span> por ración
-                  {nutrition.missing.length > 0 && <span className="text-warn"> · incompleto</span>}
-                </>
+                meal ? (
+                  <>
+                    <span className="font-semibold text-ink">{n0(nutrition.total.kcal)} kcal</span> · P {n0(nutrition.total.protein)} g · H {n0(nutrition.total.carbs)} g · G {n0(nutrition.total.fat)} g
+                    {nutrition.missing.length > 0 && <span className="text-warn"> · incompleto</span>}
+                  </>
+                ) : (
+                  <>
+                    <span className="font-semibold text-ink">{n0(nutrition.total.kcal)} kcal</span> en total · <span className="font-semibold text-ink">{n0(nutrition.perServing.kcal)} kcal</span> por ración
+                    {nutrition.missing.length > 0 && <span className="text-warn"> · incompleto</span>}
+                  </>
+                )
               ) : (
-                'Añade ingredientes para ver las calorías'
+                meal ? 'Añade lo que has comido y su cantidad' : 'Añade ingredientes para ver las calorías'
               )}
             </p>
-            {showErrors && errors.length > 0 && <p className="mb-2 text-center text-[13px] font-medium text-danger" role="alert">{errors[0]}</p>}
-            <Button className="w-full" onClick={save} data-save-dish>Guardar plato</Button>
+            {!meal && showErrors && errors.length > 0 && <p className="mb-2 text-center text-[13px] font-medium text-danger" role="alert">{errors[0]}</p>}
+            {meal && mealError && <p className="mb-2 text-center text-[13px] font-medium text-danger" role="alert" data-meal-error>{mealError}</p>}
+            {meal ? (
+              <Button className="w-full" onClick={save} data-log-meal>{mealEntry ? 'Guardar cambios' : `Registrar en ${SLOT_META[slot].label.toLowerCase()}`}</Button>
+            ) : (
+              <Button className="w-full" onClick={save} data-save-dish>Guardar plato</Button>
+            )}
           </div>
         ) : undefined
       }
@@ -177,6 +223,16 @@ export function DishEditor({ open, onClose, recipe, onSaved, initialName, templa
 
       {view === 'form' && (
         <div className="anim-fade space-y-5">
+          {meal ? (
+            <div>
+              <p className="mb-2 text-[14px] font-semibold text-ink2">¿En qué comida?</p>
+              <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1" data-no-swipe data-meal-slots>
+                {slotsOrdered(data.profile.mealSlots).map((s) => (
+                  <Chip key={s} selected={slot === s} onClick={() => setSlot(s)}>{SLOT_META[s].label}</Chip>
+                ))}
+              </div>
+            </div>
+          ) : (
           <div>
             <TextField
               label="Nombre del plato"
@@ -194,12 +250,13 @@ export function DishEditor({ open, onClose, recipe, onSaved, initialName, templa
               ))}
             </div>
           </div>
+          )}
 
           {/* Ingredientes */}
           <section aria-labelledby="dish-ings">
             <div className="mb-2 flex items-baseline justify-between">
               <h3 id="dish-ings" className="text-[17px] font-bold">Ingredientes</h3>
-              <span className="text-[13px] text-ink3">{draft.items.length ? `${draft.items.length} · plato completo` : ''}</span>
+              <span className="text-[13px] text-ink3">{draft.items.length ? `${draft.items.length} · ${meal ? 'lo que has comido' : 'plato completo'}` : ''}</span>
             </div>
             {draft.items.length > 0 && (
               <ul className="divide-y divide-line/60 overflow-hidden rounded-[16px] bg-surface2/60 ring-1 ring-line/60" data-dish-ingredients>
@@ -266,12 +323,46 @@ export function DishEditor({ open, onClose, recipe, onSaved, initialName, templa
                 })}
               </ul>
             )}
+            {meal && !draft.items.length && (
+              <p className="mb-2 rounded-[16px] bg-surface2/60 px-4 py-5 text-center text-[14px] leading-snug text-ink2" data-meal-empty>
+                Busca cada alimento y pon los gramos o la cantidad. Te sumamos calorías, proteínas, hidratos y grasas.
+              </p>
+            )}
             <Button variant="tinted" className="mt-2 w-full" icon={<Plus size={18} />} onClick={() => { setReplacing(null); setView('pick'); }} data-add-ingredient>
-              Añadir ingrediente
+              {meal ? 'Añadir alimento' : 'Añadir ingrediente'}
             </Button>
           </section>
 
           {/* Raciones y resumen */}
+          {meal && draft.items.length > 0 && (
+            <div>
+              <TextField
+                label="Nombre (opcional)"
+                value={draft.name}
+                onChange={(e) => set('name', e.target.value)}
+                placeholder="Si lo dejas vacío, se pone solo"
+                maxLength={80}
+                data-meal-name
+              />
+            </div>
+          )}
+          {meal ? (
+            draft.items.length > 0 && (
+              <section className="rounded-[18px] bg-surface2/70 p-4 ring-1 ring-line/60" aria-label="Resumen nutricional" data-dish-summary>
+                <Totals title="Total de lo que has comido" kcal={nutrition.total.kcal} p={nutrition.total.protein} c={nutrition.total.carbs} f={nutrition.total.fat} fiber={nutrition.fiberTotal} fiberOk={nutrition.fiberComplete} data="total" accent />
+                {nutrition.missing.length > 0 ? (
+                  <p className="mt-3 flex items-start gap-1.5 text-[12px] leading-snug text-warn" data-dish-incomplete>
+                    <AlertTriangle size={14} className="mt-[1px] shrink-0" />
+                    No se ha podido sumar {missingNames.join(', ')} (sin cantidad válida o sin datos).
+                  </p>
+                ) : (
+                  <p className="mt-3 text-[12px] leading-snug text-ink3">
+                    <strong className="font-semibold text-ink2">{QUALITY_TEXT[nutrition.quality].label}.</strong> Suma de cada alimento según su cantidad y sus valores por 100 g/ml.
+                  </p>
+                )}
+              </section>
+            )
+          ) : (
           <section className="rounded-[18px] bg-surface2/70 p-4 ring-1 ring-line/60" aria-label="Resumen nutricional" data-dish-summary>
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
@@ -295,8 +386,10 @@ export function DishEditor({ open, onClose, recipe, onSaved, initialName, templa
               </p>
             ) : null}
           </section>
+          )}
 
-          {/* Detalles opcionales */}
+          {/* Detalles opcionales (solo platos) */}
+          {!meal && (
           <section>
             <button type="button" onClick={() => setMore((v) => !v)} className="flex w-full items-center justify-between py-1 text-left text-[15px] font-semibold" aria-expanded={more}>
               Foto, descripción y preparación <span className="text-[13px] font-normal text-ink3">opcional <ChevronDown size={16} className={cx('inline transition-transform', more && 'rotate-180')} /></span>
@@ -339,6 +432,7 @@ export function DishEditor({ open, onClose, recipe, onSaved, initialName, templa
               </div>
             )}
           </section>
+          )}
         </div>
       )}
     </Sheet>

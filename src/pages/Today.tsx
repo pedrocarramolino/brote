@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Activity, ChevronLeft, ChevronRight, Flame, Footprints, Plus, Refrigerator, Scale } from 'lucide-react';
-import type { FoodLogEntry, MealSlot, PlannedMeal } from '../types';
+import type { FoodLogEntry, MealSlot, PlannedMeal, Recipe } from '../types';
 import { PageHeader } from '../components/layout/AppShell';
 import { Card, IconButton, ProgressBar, SectionTitle } from '../components/ui/primitives';
 import { DemoBanner } from '../components/DemoBanner';
@@ -20,6 +20,11 @@ import { RecipeSheet } from '../features/meals/RecipeSheet';
 import { SwapSheet } from '../features/meals/SwapSheet';
 import { LogFoodSheet } from '../features/log/LogFoodSheet';
 import { DishEditor } from '../features/dishes/DishEditor';
+import { MealEntrySheet, SaveMealAsDishSheet } from '../features/log/MealNowSheets';
+import { QuickActions } from '../features/today/QuickActions';
+import { RecommendedRail } from '../features/meals/RecommendedRail';
+import { AddToPlanSheet } from '../features/meals/AddToPlanSheet';
+import { nextSlot } from '../services/recommend';
 import { PhotoLogSheet } from '../features/log/PhotoLogSheet';
 import { StepsSheet } from '../features/activity/StepsSheet';
 import { BurnSheet } from '../features/activity/BurnSheet';
@@ -57,16 +62,26 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
   const [editLog, setEditLog] = useState<FoodLogEntry | null>(null);
   const [creatingDish, setCreatingDish] = useState<MealSlot | null>(null);
   const [dishToLog, setDishToLog] = useState<{ id: string; slot: MealSlot } | null>(null);
-  const dishRecipe = dishToLog ? data.customRecipes.find((r) => r.id === dishToLog.id) ?? null : null;
+  const dishRecipe = dishToLog ? getRecipe(data, dishToLog.id) ?? null : null;
   const [photoSlot, setPhotoSlot] = useState<MealSlot | null>(null);
   const [stepsOpen, setStepsOpen] = useState(false);
   const [burnOpen, setBurnOpen] = useState(false);
+  // «Hoy he comido…»: nueva comida puntual, edición, desglose y «guardar como plato»
+  const [mealNow, setMealNow] = useState<{ slot: MealSlot; entry?: FoodLogEntry } | null>(null);
+  const [mealDetail, setMealDetail] = useState<FoodLogEntry | null>(null);
+  const [saveDishFor, setSaveDishFor] = useState<string | null>(null);
+  const openLog = (e: FoodLogEntry) => (e.items ? setMealDetail(e) : setEditLog(e));
+  // recomendaciones: receta abierta y «añadir al menú»
+  const [recOpen, setRecOpen] = useState<Recipe | null>(null);
+  const [adding, setAdding] = useState<Recipe | null>(null);
 
   const liveRecipeMeal = recipeMeal ? meals.find((m) => m.id === recipeMeal.id) ?? recipeMeal : null;
   const liveSwapMeal = swapMeal ? meals.find((m) => m.id === swapMeal.id) ?? swapMeal : null;
   const defaultSlot = isToday ? currentSlot(slots, data.profile.schedule) : slots[0];
 
   const goDay = (d: string) => navigate('hoy', d === today ? undefined : { d });
+  // la siguiente comida por hacer hoy (o la primera del día si se mira otro día)
+  const recSlot = isToday ? nextSlot(data, date) : date > today ? slots[0] : defaultSlot;
 
   // Actividad
   const steps = data.steps.find((s) => s.date === date)?.steps;
@@ -120,6 +135,16 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
         <div className="min-w-0">
           <NutritionSummary totals={totals} targets={data.profile.targets} burn={{ ...burn, onOpen: () => setBurnOpen(true) }} />
 
+          <div className="mt-4">
+            <QuickActions onMeal={() => setMealNow({ slot: defaultSlot })} onFood={() => setLogSlot(defaultSlot)} onSnack={() => setSnackOpen(true)} />
+          </div>
+
+          {date >= today && (
+            <div className="mt-9">
+              <RecommendedRail date={date} slot={recSlot} onOpen={(r) => setRecOpen(r)} onSeeAll={() => navigate('recetas')} />
+            </div>
+          )}
+
           <SectionTitle
             action={
               <button type="button" className="press h-9 rounded-full px-3 text-[14px] font-semibold text-accent hover:bg-accentSoft/60" onClick={() => navigate('plan', { d: date })}>
@@ -136,7 +161,7 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
             onSwap={setSwapMeal}
             onAddFood={(s) => setLogSlot(s)}
             onAddSnack={() => setSnackOpen(true)}
-            onEditLog={(e) => setEditLog(e)}
+            onEditLog={openLog}
           />
         </div>
 
@@ -268,6 +293,30 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
         onClose={() => setCreatingDish(null)}
         onSaved={(id) => setDishToLog({ id, slot: creatingDish ?? defaultSlot })}
       />
+      <DishEditor
+        mode="meal"
+        open={!!mealNow}
+        onClose={() => setMealNow(null)}
+        mealDate={date}
+        mealSlot={mealNow?.slot}
+        mealEntry={mealNow?.entry ?? null}
+        onSaveMealAsDish={(id) => setSaveDishFor(id)}
+      />
+      <MealEntrySheet
+        entry={mealDetail}
+        onClose={() => setMealDetail(null)}
+        onEdit={(e) => { setMealDetail(null); setMealNow({ slot: e.slot, entry: e }); }}
+        onSaveAsDish={(id) => { setMealDetail(null); setSaveDishFor(id); }}
+      />
+      <SaveMealAsDishSheet entryId={saveDishFor} onClose={() => setSaveDishFor(null)} />
+      <RecipeSheet
+        recipe={recOpen ?? undefined}
+        open={!!recOpen}
+        onClose={() => setRecOpen(null)}
+        onAddToPlan={() => { setAdding(recOpen); setRecOpen(null); }}
+        onLogDish={(r) => { setRecOpen(null); setDishToLog({ id: r.id, slot: recSlot }); }}
+      />
+      <AddToPlanSheet recipe={adding} open={!!adding} onClose={() => setAdding(null)} />
       <PhotoLogSheet open={!!photoSlot} onClose={() => setPhotoSlot(null)} date={date} slot={photoSlot ?? defaultSlot} />
       <StepsSheet open={stepsOpen} onClose={() => setStepsOpen(false)} date={date} />
       <BurnSheet open={burnOpen} onClose={() => setBurnOpen(false)} date={date} />

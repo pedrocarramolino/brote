@@ -3,6 +3,7 @@ import { BASE_FOODS } from '../foods';
 import { LEGACY_RECIPES } from '../recipes';
 import { finalize } from './build';
 import { mediterraneanMeal } from './mediterranean';
+import { classifyMeal } from './mealKind';
 import { RETIRED_IDS, SLOT_OVERRIDE } from './retired';
 import { DESAYUNOS } from './desayunos';
 import { COMIDAS } from './comidas';
@@ -58,6 +59,7 @@ const ALL_RECIPES: Recipe[] = [
   ...MED_COMIDAS_V6, ...MED_CENAS_V6, ...MED_DESAYUNOS_V6, ...MED_MERIENDAS_V6, ...DESAYUNOS_V6, ...COMIDAS_V6, ...CENAS_V6, ...COMIDAS_VEG_V6, ...CENAS_VEG_V6, ...CENAS_LIGERAS_V6, ...GNOCCHI_COMIDA, ...GNOCCHI_CENA, ...DESAYUNOS_V5, ...MEDIA_MANANA_V5, ...COMIDAS_V5, ...MERIENDAS_V5, ...CENAS_V5, ...SNACKS_V5, ...POSTRES_V5, ...SNACKS_V4, ...POSTRES_V4,
 ]
   .map(finalize)
+  .map(classifyMeal)
   .map(mediterraneanMeal)
   .map((r) => ({ ...r, tags: autoTags(r) }))
   .map((r) => (SLOT_OVERRIDE[r.id] ? { ...r, slots: SLOT_OVERRIDE[r.id] } : r));

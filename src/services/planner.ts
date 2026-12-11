@@ -18,7 +18,7 @@ export function candidatesFor(data: AppData, slot: MealSlot): Recipe[] {
 /* ------------------------------------------------------------------ */
 
 /** Reparto orientativo de la energía del día entre comidas (se normaliza con las comidas activas). */
-const SLOT_SHARE: Record<MealSlot, number> = { desayuno: 0.22, mediamanana: 0.1, comida: 0.33, merienda: 0.1, cena: 0.25 };
+export const SLOT_SHARE: Record<MealSlot, number> = { desayuno: 0.22, mediamanana: 0.1, comida: 0.33, merienda: 0.1, cena: 0.25 };
 
 const ANIMAL_MAIN = new Set<MainIngredient>(['pollo', 'pavo', 'ternera', 'cerdo', 'pescado_blanco', 'pescado_azul', 'atun', 'marisco']);
 const FISH = new Set<MainIngredient>(['pescado_blanco', 'pescado_azul', 'atun', 'marisco']);

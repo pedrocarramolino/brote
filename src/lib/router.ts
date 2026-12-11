@@ -48,9 +48,10 @@ export function navigate(route: Route, params?: Record<string, string>, opts: { 
 }
 
 /** Orden de las categorías principales para la navegación por gestos. */
-export const TAB_ORDER: Route[] = ['hoy', 'plan', 'progreso', 'compra', 'perfil'];
+export const TAB_ORDER: Route[] = ['hoy', 'recetas', 'plan', 'progreso', 'perfil'];
 /** Asistente y Actividad cuelgan de Perfil en la barra inferior. */
-export const tabOf = (r: Route): Route => (r === 'actividad' ? 'perfil' : r === 'recetas' ? 'plan' : r);
+/** Pestaña resaltada: Actividad cuelga de Perfil y la lista de la compra de Plan. */
+export const tabOf = (r: Route): Route => (r === 'actividad' ? 'perfil' : r === 'compra' ? 'plan' : r);
 
 export function useNavigate() {
   return useCallback(navigate, []);

@@ -9,11 +9,11 @@
    Se sigue la apariencia del sistema (claro/oscuro), sin interruptor propio.
 ------------------------------------------------------------------- */
 :root {
-  --bg: 244 245 241;
+  --bg: 246 245 241;
   --surface: 255 255 255;
-  --surface-2: 238 240 235;
-  --line: 222 225 218;
-  --ink: 26 29 24;
+  --surface-2: 240 239 234;
+  --line: 229 227 221;
+  --ink: 22 24 21;
   --ink-2: 88 95 84;
   --ink-3: 107 114 103;
   --accent: 47 125 80;
@@ -94,6 +94,7 @@ html {
 
 body {
   background: rgb(var(--bg));
+  letter-spacing: -0.005em;
   color: rgb(var(--ink));
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
   font-size: 17px;

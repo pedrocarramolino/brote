@@ -27,9 +27,10 @@ export default {
         sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'Inter', '"Segoe UI"', 'Roboto', 'system-ui', 'sans-serif'],
         rounded: ['ui-rounded', '"SF Pro Rounded"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
       },
-      borderRadius: { xl2: '1.25rem', xl3: '1.75rem' },
+      borderRadius: { xl2: '1.375rem', xl3: '1.75rem' },
       boxShadow: {
-        card: '0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.02)',
+        card: '0 1px 2px rgb(20 28 22 / 0.04), 0 12px 32px -16px rgb(20 28 22 / 0.16)',
+        soft: '0 1px 2px rgb(20 28 22 / 0.05), 0 4px 14px -6px rgb(20 28 22 / 0.10)',
         float: '0 8px 30px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06)',
       },
     },
