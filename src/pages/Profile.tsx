@@ -1,3 +1,4 @@
+import { forgetTrainUsed, trainUsed } from '../train/usage';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Activity, ChevronRight, ClipboardCopy, Cloud, Database, Download, FlaskConical, Plus, RefreshCw, Refrigerator, Trash2 } from 'lucide-react';
 import type { Allergen, BurnGoal, Habit, MealSlot, UserProfile } from '../types';
@@ -78,8 +79,14 @@ export function ProfilePage({ section }: { section: string | null }) {
   };
 
   const deleteAll = async () => {
-    const ok = await confirm({ title: '¿Borrar todos los datos?', message: 'Se eliminarán tu perfil, registros, menú y conversaciones de este navegador. Esta acción no se puede deshacer.', confirmLabel: 'Borrar todo', destructive: true });
+    const ok = await confirm({ title: '¿Borrar todos los datos?', message: 'Se eliminarán tu perfil, registros, menú, entrenamientos y rutinas de este navegador. Esta acción no se puede deshacer.', confirmLabel: 'Borrar todo', destructive: true });
     if (ok) {
+      // Entreno guarda aparte (IndexedDB): se borra también, solo si se llegó a usar
+      if (trainUsed()) {
+        const { wipeAllData } = await import('../train/db/repo');
+        await wipeAllData().catch(() => undefined);
+        forgetTrainUsed();
+      }
       await clearAll();
       window.location.hash = '#/hoy';
     }

@@ -13,7 +13,7 @@ import { navigate, TAB_ORDER, tabOf, type Route } from '../lib/router';
  *   en gráficos ([data-no-swipe]) o con una hoja modal abierta.
  * - Cambia de sección al superar ~22 % del ancho o con un movimiento rápido; si no, vuelve.
  */
-export function useSwipeTabs(surface: RefObject<HTMLElement>, content: RefObject<HTMLElement>, route: Route) {
+export function useSwipeTabs(surface: RefObject<HTMLElement | null>, content: RefObject<HTMLElement | null>, route: Route) {
   const routeRef = useRef(route);
   routeRef.current = route;
 
@@ -39,7 +39,8 @@ export function useSwipeTabs(surface: RefObject<HTMLElement>, content: RefObject
     };
     const ignoreTarget = (t: EventTarget | null, x: number) => {
       if (!(t instanceof Element)) return true;
-      if (document.body.style.overflow === 'hidden') return true; // hoja modal abierta
+      if (document.body.style.overflow === 'hidden' || document.body.classList.contains('sheet-open')) return true; // hoja modal abierta
+      if (t.closest('.dx')) return true; // Entreno tiene sus propios gestos (reordenar, ruedas)
       if (x < 20 || x > window.innerWidth - 20) return true; // bordes del sistema
       if (t.closest('input, textarea, select, [contenteditable="true"], [role="slider"], [data-no-swipe]')) return true;
       for (let e: Element | null = t; e && e !== el; e = e.parentElement) {

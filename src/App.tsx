@@ -1,5 +1,5 @@
 import { AppShell } from './components/layout/AppShell';
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { hideSplash } from './lib/splash';
 import { useStore } from './store/AppStore';
 import { useHashRouter } from './lib/router';
@@ -11,6 +11,11 @@ import { ShoppingPage } from './pages/Shopping';
 import { ProfilePage } from './pages/Profile';
 import { ActivityPage } from './pages/Activity';
 import { Onboarding } from './pages/Onboarding';
+import { trainUsed } from './train/usage';
+
+// Entreno (antes DRAXIVO) se carga solo cuando se abre o hay un entrenamiento que mostrar
+const EntrenoRoot = lazy(() => import('./train/EntrenoRoot'));
+const TrainMini = lazy(() => import('./train/TrainMini'));
 
 export default function App() {
   const { data, ready, saveError, storageAvailable } = useStore();
@@ -40,6 +45,16 @@ export default function App() {
       {route === 'perfil' && <ProfilePage section={params.get('s')} />}
       {route === 'actividad' && <ActivityPage weekParam={params.get('w')} />}
       {route === 'recetas' && <RecipesPage params={params} />}
+      {route === 'entreno' && (
+        <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
+          <EntrenoRoot profile={{ name: data.profile.name ?? '', activeDays: data.activityPlan.filter((d) => d.type !== 'descanso').length }} />
+        </Suspense>
+      )}
+      {route !== 'entreno' && trainUsed() && (
+        <Suspense fallback={null}>
+          <TrainMini />
+        </Suspense>
+      )}
     </AppShell>
   );
 }

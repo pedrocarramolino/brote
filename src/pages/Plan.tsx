@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeftRight, BookOpen, CheckCheck, ChevronLeft, ChevronRight, Clock, Info, Lock, Plus, RefreshCw, Refrigerator, ShoppingBasket, Shuffle } from 'lucide-react';
 import type { PlannedMeal, Recipe } from '../types';
+import { KitchenTabs } from '../components/layout/KitchenTabs';
 import { PageHeader } from '../components/layout/AppShell';
 import { Button, Card, EmptyState, IconButton, ProgressBar, SectionTitle, cx } from '../components/ui/primitives';
 import { useData, useStore, useWeek } from '../store/AppStore';
@@ -66,8 +67,8 @@ export function PlanPage({ dateParam }: { dateParam: string | null }) {
   return (
     <>
       <PageHeader
-        kicker="Planificador semanal"
-        title="Plan"
+        kicker="Cocina · planificador"
+        title="Menú semanal"
         subtitle="Tu menú semanal, recetas y sustituciones"
         actions={
           <>
@@ -80,6 +81,7 @@ export function PlanPage({ dateParam }: { dateParam: string | null }) {
           </>
         }
       />
+      <KitchenTabs active="plan" />
 
       {/* Navegación semanal */}
       <Card className="p-3 sm:p-4">

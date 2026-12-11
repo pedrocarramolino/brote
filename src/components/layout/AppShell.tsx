@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Activity, CalendarDays, ChartLine, ChefHat, House, ShoppingBasket, UserRound, type LucideIcon } from 'lucide-react';
+import { Activity, CalendarDays, ChartLine, ChefHat, Dumbbell, House, ShoppingBasket, UserRound, type LucideIcon } from 'lucide-react';
 import { navigate, tabOf, type Route } from '../../lib/router';
 import { useSwipeTabs } from '../../hooks/useSwipeTabs';
 import { cx } from '../ui/primitives';
@@ -9,17 +9,18 @@ import { Logo } from './Logo';
 const PRIMARY: { route: Route; label: string; icon: LucideIcon }[] = [
   { route: 'hoy', label: 'Inicio', icon: House },
   { route: 'recetas', label: 'Cocina', icon: ChefHat },
-  { route: 'plan', label: 'Plan', icon: CalendarDays },
+  { route: 'entreno', label: 'Entreno', icon: Dumbbell },
   { route: 'progreso', label: 'Progreso', icon: ChartLine },
   { route: 'perfil', label: 'Perfil', icon: UserRound },
 ];
 
 const SECONDARY: { route: Route; label: string; icon: LucideIcon }[] = [
+  { route: 'plan', label: 'Menú semanal', icon: CalendarDays },
   { route: 'compra', label: 'Lista de la compra', icon: ShoppingBasket },
   { route: 'actividad', label: 'Actividad física', icon: Activity },
 ];
 
-/** En móvil, Actividad cuelga de Perfil y la compra de Plan. */
+/** En móvil, el menú y la compra cuelgan de Cocina y la actividad de Entreno. */
 const tabFor = tabOf;
 
 export function AppShell({ route, children }: { route: Route; children: ReactNode }) {

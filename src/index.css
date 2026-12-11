@@ -94,11 +94,15 @@
 :root[data-mode="recetas"] {
   --accent: 184 67 74; --accent-ink: 255 255 255; --accent-soft: 251 233 231; --accent-deep: 150 44 52; --accent-2: 196 70 128;
 }
+:root[data-mode="entreno"] {
+  --accent: 52 92 190; --accent-ink: 255 255 255; --accent-soft: 230 236 250; --accent-deep: 36 68 150; --accent-2: 112 78 204;
+}
 :root[data-mode="progreso"] {
   --accent: 23 117 125; --accent-ink: 255 255 255; --accent-soft: 223 240 241; --accent-deep: 15 92 99; --accent-2: 44 96 168;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-mode="recetas"]:not([data-theme="light"]) { --accent: 240 128 122; --accent-ink: 40 8 10; --accent-soft: 62 26 30; --accent-deep: 250 165 156; --accent-2: 226 120 170; }
+  :root[data-mode="entreno"]:not([data-theme="light"]) { --accent: 138 166 245; --accent-ink: 8 16 42; --accent-soft: 24 32 64; --accent-deep: 170 192 250; --accent-2: 176 146 244; }
   :root[data-mode="progreso"]:not([data-theme="light"]) { --accent: 92 196 200; --accent-ink: 4 30 32; --accent-soft: 20 48 52; --accent-deep: 135 216 220; --accent-2: 110 160 230; }
 }
 
@@ -286,3 +290,6 @@ input[type='number'] { -moz-appearance: textfield; }
 .recipe-dot { box-shadow: 0 0 0 1.5px hsl(var(--h) 40% 96%), 0 1px 3px rgb(0 0 0 / .18); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .recipe-dot { box-shadow: 0 0 0 1.5px hsl(var(--h) 14% 26%); } }
 :root[data-theme="dark"] .recipe-dot { box-shadow: 0 0 0 1.5px hsl(var(--h) 14% 26%); }
+
+/* Entrenamiento a pantalla completa (Entreno): sin barra de pestañas ni franja superior */
+:root[data-fullscreen] [data-tabbar] { display: none; }

@@ -10,4 +10,6 @@ export default defineConfig(({ mode }) => ({
     outDir: mode === 'single' ? 'dist-single' : 'dist',
     chunkSizeWarningLimit: 1500,
   },
-}));
+  // pruebas unitarias de Entreno (Vitest + fake-indexeddb)
+  test: { environment: 'node', include: ['src/train/test/**/*.test.ts'], setupFiles: ['./src/train/test/setup.ts'] },
+}) as never);

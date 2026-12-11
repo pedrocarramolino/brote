@@ -2,6 +2,7 @@ import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { ChefHat, ChevronRight, Clock, Heart, History, Plus, Refrigerator, Search, Shuffle, SlidersHorizontal, X } from 'lucide-react';
 import type { Cuisine, Difficulty, MainIngredient, Recipe, RecipeCategory } from '../types';
+import { KitchenTabs } from '../components/layout/KitchenTabs';
 import { PageHeader } from '../components/layout/AppShell';
 import { Badge, Button, Card, Chip, EmptyState, IconButton, Segmented, Toggle, cx } from '../components/ui/primitives';
 import { Sheet } from '../components/ui/Sheet';
@@ -173,6 +174,7 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
           </>
         }
       />
+      <KitchenTabs active="recetas" />
 
       <div className="mb-3 flex gap-2">
         <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-[12px] bg-surface px-3 ring-1 ring-line/70 focus-within:ring-2 focus-within:ring-accent">

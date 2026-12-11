@@ -309,7 +309,17 @@ export interface HabitLog {
   value: number; // 1 = hecho para checks; nº de vasos para agua
 }
 
-export interface WeightEntry { id: string; date: ISODate; kg: number; demo?: boolean }
+export interface WeightEntry {
+  id: string;
+  date: ISODate;
+  kg: number;
+  demo?: boolean;
+  /** Hora (HH:MM) y nota, si se registró desde Entreno */
+  time?: string | null;
+  note?: string;
+  createdAt?: number;
+  updatedAt?: number;
+}
 
 export interface MeasurementEntry {
   id: string;
@@ -349,6 +359,8 @@ export interface ActivitySession {
   minutes: number;
   notes?: string;
   demo?: boolean;
+  /** 'entreno': sesión creada a partir de un entrenamiento de la sección Entreno (id «dx-<id>») */
+  source?: 'entreno';
 }
 
 export interface StepsEntry { date: ISODate; steps: number; demo?: boolean }
@@ -361,6 +373,8 @@ export interface BurnEntry {
   /** p. ej. «Correr», «Pádel» (opcional) */
   note?: string;
   createdAt: string;
+  /** 'entreno': estimación automática a partir de un entrenamiento (id «dx-<id>») */
+  source?: 'entreno';
 }
 
 /**

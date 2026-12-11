@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type Route = 'hoy' | 'plan' | 'progreso' | 'compra' | 'perfil' | 'actividad' | 'recetas';
-const ROUTES: Route[] = ['hoy', 'plan', 'progreso', 'compra', 'perfil', 'actividad', 'recetas'];
+export type Route = 'hoy' | 'plan' | 'progreso' | 'compra' | 'perfil' | 'actividad' | 'recetas' | 'entreno';
+const ROUTES: Route[] = ['hoy', 'plan', 'progreso', 'compra', 'perfil', 'actividad', 'recetas', 'entreno'];
 
 export interface Location {
   route: Route;
@@ -11,7 +11,9 @@ export interface Location {
 function parse(): Location {
   const raw = window.location.hash.replace(/^#\/?/, '');
   const [path, query = ''] = raw.split('?');
-  const route = (ROUTES.includes(path as Route) ? path : 'hoy') as Route;
+  // «entreno/…» lleva sus propias subrutas (las gestiona la sección Entreno)
+  const head = path.split('/')[0];
+  const route = (ROUTES.includes(head as Route) ? head : 'hoy') as Route;
   return { route, params: new URLSearchParams(query) };
 }
 
@@ -48,10 +50,9 @@ export function navigate(route: Route, params?: Record<string, string>, opts: { 
 }
 
 /** Orden de las categorías principales para la navegación por gestos. */
-export const TAB_ORDER: Route[] = ['hoy', 'recetas', 'plan', 'progreso', 'perfil'];
-/** Asistente y Actividad cuelgan de Perfil en la barra inferior. */
-/** Pestaña resaltada: Actividad cuelga de Perfil y la lista de la compra de Plan. */
-export const tabOf = (r: Route): Route => (r === 'actividad' ? 'perfil' : r === 'compra' ? 'plan' : r);
+export const TAB_ORDER: Route[] = ['hoy', 'recetas', 'entreno', 'progreso', 'perfil'];
+/** Pestaña resaltada: el menú semanal y la compra cuelgan de Cocina; la actividad, de Entreno. */
+export const tabOf = (r: Route): Route => (r === 'actividad' ? 'entreno' : r === 'compra' || r === 'plan' ? 'recetas' : r);
 
 export function useNavigate() {
   return useCallback(navigate, []);

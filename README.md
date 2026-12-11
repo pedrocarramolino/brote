@@ -20,7 +20,7 @@ Al abrirla por primera vez puedes **crear tu perfil** (cuestionario de 7 pasos, 
 | Sección | Funcionalidad |
 | --- | --- |
 | **Hoy** | Saludo, selector de día, anillo de calorías y barras de macros que se recalculan al marcar/registrar, línea temporal de comidas con horarios, hábitos (agua, pasos, actividad, comidas, personalizados), resumen de actividad y peso |
-| **Plan** | Semana navegable, propuesta semanal con **Aceptar menú**, **Otra propuesta** (solo cambia lo no aceptado) y **Cambiar día**, avisos cuando el catálogo no permite cumplir todas las reglas, detalle de receta (ingredientes escalados, pasos, alérgenos, fibra, equivalencias, cantidad de cada ingrediente editable solo en esa comida sin tocar la receta original, «Añadir alimento» con sus valores energéticos), postre de fruta de temporada en algunas comidas y cenas, «Cambiar plato» con Sorpréndeme y deshacer |
+| **Menú semanal** (en Cocina) | Semana navegable, propuesta semanal con **Aceptar menú**, **Otra propuesta** (solo cambia lo no aceptado) y **Cambiar día**, avisos cuando el catálogo no permite cumplir todas las reglas, detalle de receta (ingredientes escalados, pasos, alérgenos, fibra, equivalencias, cantidad de cada ingrediente editable solo en esa comida sin tocar la receta original, «Añadir alimento» con sus valores energéticos), postre de fruta de temporada en algunas comidas y cenas, «Cambiar plato» con Sorpréndeme y deshacer |
 | **Comida libre** | Cualquier comida de la semana puede marcarse como «comida libre» desde «Cambiar plato» o el menú de la comida: no suma calorías previstas, no entra en la compra, se respeta al pedir otra propuesta y se puede deshacer para volver al plato del plan |
 | **Mis platos** | «Crear mi plato»: nombre libre, ingredientes con cantidad y unidad (g, kg, ml, l, unidades, cucharadas cuando hay conversión fiable), raciones, foto, descripción y pasos opcionales; calorías, macros y fibra del plato completo y por ración en tiempo real; editar, duplicar y eliminar; registrar en Hoy por raciones (½, 1…) y añadir al menú; el historial guarda una copia de los valores |
 | **Alimentos** | Unos 1.080 alimentos genéricos, sin marcas comerciales, con un valor de referencia por 100 g/ml de BEDCA (AESAN) y USDA FoodData Central. Se conservan las variedades distintas (leche entera, semidesnatada, desnatada y sin lactosa, bebidas vegetales…). Pescados de todos los tipos habituales (66: blancos, azules, conservas y ahumados) y hamburguesas de todos los tipos (ternera por % de grasa, pollo, pavo, cerdo, cordero, venado, bisonte, vegetal; wagyu y mixta como estimación indicada). Buscador por nombre, categoría y variedad, que tolera erratas; muestra saturadas, azúcares, fibra y sal cuando hay dato |
@@ -33,6 +33,7 @@ Al abrirla por primera vez puedes **crear tu perfil** (cuestionario de 7 pasos, 
 | **Inicio** | Resumen del día (calorías consumidas, objetivo, restantes, macros, quemadas), accesos rápidos («Hoy he comido…», un alimento, picoteo), recetas recomendadas para la comida que toca según lo que ya has comido, comidas del día, hábitos y actividad |
 | **Hoy he comido…** | Registra una comida puntual con varios alimentos y cantidades; calcula calorías y macros al momento y la apunta en el día SIN crear un plato. Después puedes «Guardar como plato» si quieres |
 | **Cocina** | Recetas en tarjetas grandes, «Para ti ahora», búsqueda por nombre o ingrediente, Comidas y Cenas por clasificación nutricional, favoritas, rápidas, altas en proteína, bajas en calorías, Mis platos, raciones ajustables y «Registrar hoy» |
+| **Entreno** | La antigua app DRAXIVO dentro de Brote: rutinas ilimitadas con superseries, calentamientos y descansos; planes para gimnasio y casa; generador de rutinas; ~300 ejercicios ilustrados con técnica y alternativas; entrenamiento activo con cronómetro, valores de la sesión anterior y temporizador de descanso; historial, récords, 1RM estimado, volumen y mapa muscular; medidas, fotos y revisión semanal. El peso es el mismo que en el resto de Brote y cada entrenamiento cuenta como actividad del día (con una estimación de calorías quemadas). Se pueden importar las copias de DRAXIVO |
 | **Perfil** | Todos los datos del cuestionario editables, objetivos nutricionales opcionales (sin cálculos automáticos agresivos; botón de referencia UE etiquetado), hábitos, privacidad, exportación de datos, estado de integraciones |
 
 ## Arquitectura
@@ -100,9 +101,11 @@ El backend (`api/assistant.ts`) elige la credencial en el servidor:
 
 ## Privacidad
 
-Los datos se guardan solo en el navegador. No hay analítica ni envío a terceros salvo la foto o la descripción que el usuario decida analizar en el registro por foto cuando hay IA configurada (nunca peso ni medidas). El buscador de alimentos funciona sin conexión. Exportación en JSON y borrado total desde Perfil. No se afirma el cumplimiento de ninguna normativa o certificación.
+Los datos se guardan solo en el navegador. No hay analítica ni envío a terceros salvo la foto o la descripción que el usuario decida analizar en el registro por foto cuando hay IA configurada (nunca peso ni medidas). El buscador de alimentos funciona sin conexión. Exportación en JSON y borrado total desde Perfil (incluye Entreno). Los entrenamientos se guardan en IndexedDB en el mismo navegador. No se afirma el cumplimiento de ninguna normativa o certificación.
 
 ## Pendiente / siguientes pasos
+
+- Entreno: avisos push del descanso con la app cerrada (ahora suenan con la app abierta).
 
 - Cuentas y sincronización con Supabase (esquema listo, sin aplicar).
 - Precios por producto para usar el presupuesto en las recomendaciones.

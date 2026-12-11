@@ -208,8 +208,8 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
               </button>
             </Card>
             <Card as="div" className="p-0">
-              <button type="button" onClick={() => navigate('actividad')} className="w-full rounded-xl2 p-4 text-left hover:bg-surface2/40">
-                <div className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-ink2"><Activity size={16} /> Actividad física</div>
+              <button type="button" onClick={() => navigate('entreno')} className="w-full rounded-xl2 p-4 text-left hover:bg-surface2/40" data-today-train>
+                <div className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-ink2"><Activity size={16} /> Entreno y actividad</div>
                 {sessionsToday.length ? (
                   <>
                     <p className="text-[16px] font-bold leading-snug">{sessionsToday.map((s) => s.title).join(' · ')}</p>
@@ -221,7 +221,7 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
                     <p className="mt-1 text-[13px] text-ink3">Planificada · {planDay.minutes} min</p>
                   </>
                 ) : (
-                  <p className="text-[15px] text-ink2">Día de descanso</p>
+                  <p className="text-[15px] text-ink2">Día de descanso. <span className="font-semibold text-accent">Entrenar</span></p>
                 )}
               </button>
             </Card>

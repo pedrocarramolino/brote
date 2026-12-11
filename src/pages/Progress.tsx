@@ -275,11 +275,22 @@ export function ProgressPage() {
         </ChartCard>
 
         {/* Actividad */}
-        <ChartCard title="Actividad física" icon={<Timer size={18} />} demo={sessionsIn.some((s) => s.demo)} aside={<span className="tabular text-[14px] font-semibold text-ink2">{sessionsIn.length} sesiones</span>}>
+        <ChartCard
+          title="Actividad física"
+          icon={<Timer size={18} />}
+          demo={sessionsIn.some((s) => s.demo)}
+          aside={<span className="tabular text-[14px] font-semibold text-ink2">{sessionsIn.length} sesiones</span>}
+          footer={
+            <button type="button" className="flex w-full items-center justify-between text-left text-[14px] font-semibold text-accent" onClick={() => { window.location.hash = '#/entreno/progress'; }} data-progress-train>
+              <span>Fuerza, récords y volumen en Entreno{sessionsIn.some((x) => x.source === 'entreno') ? ` · ${sessionsIn.filter((x) => x.source === 'entreno').length} entrenamientos` : ''}</span>
+              <span aria-hidden="true">›</span>
+            </button>
+          }
+        >
           {sessionsIn.length ? (
             <Bars data={actSeries} unit="min" />
           ) : (
-            <EmptyState icon={<Timer size={24} />} title="Sin sesiones">Registra tus sesiones en Actividad física.</EmptyState>
+            <EmptyState icon={<Timer size={24} />} title="Sin sesiones">Entrena en Entreno o registra otras sesiones en Actividad física.</EmptyState>
           )}
           <p className="mt-2 text-[12px] text-ink3">Minutos de actividad registrados por semana.</p>
         </ChartCard>

@@ -33,6 +33,11 @@ export function ActivityPage({ weekParam }: { weekParam: string | null }) {
   const [burnDate, setBurnDate] = useState<ISODate | null>(null);
   const [routineId, setRoutineId] = useState<string | null>(null);
 
+  // las sesiones que vienen de Entreno se ven y editan allí (con sus series y ejercicios)
+  const openSession = (s: ActivitySession) => {
+    if (s.source === 'entreno') window.location.hash = `#/entreno/history/${s.id.slice(3)}`;
+    else setSession({ date: s.date, entry: s });
+  };
   const weekSessions = data.sessions.filter((s) => s.date >= monday && s.date <= addDays(monday, 6));
   const minutes = weekSessions.reduce((a, s) => a + s.minutes, 0);
   const plannedMin = data.activityPlan.reduce((a, d) => a + d.minutes, 0);
@@ -45,6 +50,11 @@ export function ActivityPage({ weekParam }: { weekParam: string | null }) {
   return (
     <>
       <PageHeader
+        eyebrow={
+          <button type="button" onClick={() => navigate('entreno')} className="-ml-1 inline-flex items-center gap-0.5 text-accent hover:underline" data-back-train>
+            <ChevronLeft size={16} /> Entreno
+          </button>
+        }
         kicker="Movimiento"
         title="Actividad física"
         subtitle={data.profile.training ? `Plan basado en tu preferencia: ${PREF_LABEL[data.profile.training]}` : 'Organiza tu actividad semanal'}
@@ -91,7 +101,7 @@ export function ActivityPage({ weekParam }: { weekParam: string | null }) {
                       <Button size="sm" variant="tinted" onClick={() => setSession({ date: d, entry: null })}>Registrar</Button>
                     )}
                     {done && (
-                      <IconButton label="Editar sesión" onClick={() => setSession({ date: d, entry: ses[0] })}><Pencil size={17} /></IconButton>
+                      <IconButton label="Editar sesión" onClick={() => openSession(ses[0])}><Pencil size={17} /></IconButton>
                     )}
                   </Card>
                 </li>
@@ -109,10 +119,10 @@ export function ActivityPage({ weekParam }: { weekParam: string | null }) {
                 <div key={s.id} className="flex items-center gap-3 px-4 py-2.5">
                   <div className="min-w-0 flex-1">
                     <p className="text-[15px] font-semibold">{s.title} {s.demo && <DemoBadge className="ml-1" />}</p>
-                    <p className="text-[13px] text-ink2">{formatLong(s.date)} · {s.minutes} min · {TYPE_META[s.type].label}</p>
+                    <p className="text-[13px] text-ink2">{formatLong(s.date)} · {s.minutes} min · {s.source === 'entreno' ? 'Entreno' : TYPE_META[s.type].label}</p>
                     {s.notes && <p className="mt-0.5 text-[13px] italic text-ink3">{s.notes}</p>}
                   </div>
-                  <IconButton label="Editar sesión" onClick={() => setSession({ date: s.date, entry: s })}><Pencil size={17} /></IconButton>
+                  <IconButton label="Editar sesión" onClick={() => openSession(s)}><Pencil size={17} /></IconButton>
                 </div>
               ))}
             </Card>
