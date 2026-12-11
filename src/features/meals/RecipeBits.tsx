@@ -96,7 +96,7 @@ export function MacroGrid({ m }: { m: Macros }) {
     <dl className="grid grid-cols-4 gap-2">
       {items.map((i) => (
         <div key={i.label} className="rounded-[14px] bg-surface2 px-2 py-2.5 text-center">
-          <dt className="text-[12px] font-medium text-ink2">{i.label}</dt>
+          <dt className="eyebrow !text-[10px] !tracking-[0.1em]">{i.label}</dt>
           <dd className={cx('tabular mt-0.5 text-[18px] font-bold leading-tight', i.cls)}>
             {i.value}
             <span className="ml-0.5 text-[12px] font-semibold text-ink3">{i.unit}</span>

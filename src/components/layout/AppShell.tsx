@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Activity, CalendarDays, ChartLine, ChefHat, House, ShoppingBasket, UserRound, type LucideIcon } from 'lucide-react';
 import { navigate, tabOf, type Route } from '../../lib/router';
 import { useSwipeTabs } from '../../hooks/useSwipeTabs';
@@ -27,6 +27,10 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
   const mainRef = useRef<HTMLElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   useSwipeTabs(mainRef, pageRef, route);
+  // color propio de la sección (ver index.css: [data-mode])
+  useEffect(() => {
+    document.documentElement.dataset.mode = tabFor(route);
+  }, [route]);
   return (
     <div className="min-h-dvh lg:flex">
       {/* Barra lateral (escritorio y iPad horizontal) */}
@@ -115,11 +119,12 @@ function SideLink({ route, label, icon: Icon, active }: { route: Route; label: s
   );
 }
 
-export function PageHeader({ title, subtitle, actions, eyebrow }: { title: string; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode }) {
+export function PageHeader({ title, subtitle, actions, eyebrow, kicker }: { title: string; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode; kicker?: ReactNode }) {
   return (
     <header className="mb-6 flex items-end justify-between gap-3 pt-1 lg:mb-8">
       <div className="min-w-0">
         {eyebrow && <div className="mb-1 text-[14px] font-semibold text-ink3">{eyebrow}</div>}
+        {kicker && <p className="eyebrow mb-1.5">{kicker}</p>}
         <h1 className="text-balance break-words text-[32px] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[36px] lg:text-[32px]">{title}</h1>
         {subtitle && <div className="mt-1 text-[15px] text-ink2">{subtitle}</div>}
       </div>

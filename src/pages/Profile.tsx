@@ -89,7 +89,7 @@ export function ProfilePage({ section }: { section: string | null }) {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Perfil" subtitle="Preferencias, objetivos y ajustes" />
+      <PageHeader kicker="Ajustes" title="Perfil" subtitle="Preferencias, objetivos y ajustes" />
 
       <Card className="flex items-center gap-4 p-5">
         <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-accentSoft text-[26px] font-bold text-accent-deep">{(p.name || '?').charAt(0).toUpperCase()}</span>

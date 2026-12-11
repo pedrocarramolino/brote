@@ -20,6 +20,7 @@
   --accent-ink: 255 255 255;
   --accent-soft: 228 241 232;
   --accent-deep: 36 102 64;
+  --accent-2: 30 128 118;
   --protein: 180 83 47;
   --carbs: 58 109 176;
   --fat: 143 106 18;
@@ -46,6 +47,7 @@
     --accent-ink: 6 30 16;
     --accent-soft: 24 50 34;
     --accent-deep: 120 205 150;
+    --accent-2: 80 190 175;
     --protein: 236 135 103;
     --carbs: 110 160 230;
     --fat: 222 180 80;
@@ -84,6 +86,55 @@
   --switch-edge: 126 126 134;
 }
 
+/* ------------------------------------------------------------------
+   Color propio de cada sección (como un «modo»): Cocina coral-frambuesa,
+   Progreso turquesa; el resto, el verde de Brote. AppShell pone data-mode
+   en <html>, así que lo heredan también las hojas y la barra de pestañas.
+------------------------------------------------------------------- */
+:root[data-mode="recetas"] {
+  --accent: 184 67 74; --accent-ink: 255 255 255; --accent-soft: 251 233 231; --accent-deep: 150 44 52; --accent-2: 196 70 128;
+}
+:root[data-mode="progreso"] {
+  --accent: 23 117 125; --accent-ink: 255 255 255; --accent-soft: 223 240 241; --accent-deep: 15 92 99; --accent-2: 44 96 168;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-mode="recetas"]:not([data-theme="light"]) { --accent: 240 128 122; --accent-ink: 40 8 10; --accent-soft: 62 26 30; --accent-deep: 250 165 156; --accent-2: 226 120 170; }
+  :root[data-mode="progreso"]:not([data-theme="light"]) { --accent: 92 196 200; --accent-ink: 4 30 32; --accent-soft: 20 48 52; --accent-deep: 135 216 220; --accent-2: 110 160 230; }
+}
+
+/* Fondo: degradado suave fijo detrás del contenido */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgb(var(--accent-soft) / 0.95) 0%, transparent 60%),
+    radial-gradient(90% 50% at 100% 0%, rgb(255 226 206 / 0.55) 0%, transparent 60%),
+    radial-gradient(100% 60% at 50% 100%, rgb(var(--accent-soft) / 0.55) 0%, transparent 70%),
+    rgb(var(--bg));
+  transition: background .4s ease;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body::before {
+    background:
+      radial-gradient(120% 60% at 0% 0%, rgb(var(--accent-soft) / 0.9) 0%, transparent 60%),
+      radial-gradient(100% 60% at 50% 100%, rgb(var(--accent-soft) / 0.5) 0%, transparent 70%),
+      rgb(var(--bg));
+  }
+}
+
+/* Etiqueta pequeña en mayúsculas y monoespaciada sobre bloques y datos */
+.eyebrow {
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  color: rgb(var(--ink-3));
+}
+
+/* Botón principal con degradado del color de la sección */
+.btn-gradient {
+  background: linear-gradient(120deg, rgb(var(--accent)) 0%, rgb(var(--accent-2)) 100%);
+  color: rgb(var(--accent-ink));
+  box-shadow: 0 8px 20px -8px rgb(var(--accent) / 0.55);
+}
+
 html {
   /* Evita que el desplazamiento horizontal sobrante active la navegación atrás/adelante del navegador */
   overscroll-behavior-x: none;
@@ -93,7 +144,7 @@ html {
 }
 
 body {
-  background: rgb(var(--bg));
+  background: transparent;
   letter-spacing: -0.005em;
   color: rgb(var(--ink));
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;

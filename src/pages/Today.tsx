@@ -98,7 +98,7 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
             <IconButton label="Día anterior" className="!-ml-3 !h-9 !w-9" onClick={() => goDay(addDays(date, -1))}>
               <ChevronLeft size={18} />
             </IconButton>
-            <span aria-live="polite" className="whitespace-nowrap"><span className="xs:hidden">{formatWeekdayShort(date)}, {formatShort(date)}</span><span className="hidden xs:inline">{formatLong(date)}</span></span>
+            <span aria-live="polite" className="eyebrow whitespace-nowrap !text-[12px]"><span className="xs:hidden">{formatWeekdayShort(date)}, {formatShort(date)}</span><span className="hidden xs:inline">{formatLong(date)}</span></span>
             <IconButton label="Día siguiente" className="!h-9 !w-9" onClick={() => goDay(addDays(date, 1))}>
               <ChevronRight size={18} />
             </IconButton>
@@ -151,6 +151,7 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
                 Ver semana
               </button>
             }
+            kicker="Tu día"
           >
             Comidas del día
           </SectionTitle>

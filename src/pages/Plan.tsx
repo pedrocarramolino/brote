@@ -66,6 +66,7 @@ export function PlanPage({ dateParam }: { dateParam: string | null }) {
   return (
     <>
       <PageHeader
+        kicker="Planificador semanal"
         title="Plan"
         subtitle="Tu menú semanal, recetas y sustituciones"
         actions={

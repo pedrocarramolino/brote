@@ -5,7 +5,7 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 
 /* ---------------------------------- Botones ---------------------------------- */
 
-type Variant = 'primary' | 'secondary' | 'tinted' | 'plain' | 'destructive' | 'ghost';
+type Variant = 'primary' | 'secondary' | 'tinted' | 'plain' | 'destructive' | 'ghost' | 'gradient';
 type Size = 'sm' | 'md' | 'lg';
 
 const VARIANTS: Record<Variant, string> = {
@@ -15,6 +15,7 @@ const VARIANTS: Record<Variant, string> = {
   plain: 'bg-transparent text-accent hover:bg-accentSoft/60',
   ghost: 'bg-transparent text-ink2 hover:bg-surface2',
   destructive: 'bg-danger/10 text-danger hover:bg-danger/15',
+  gradient: 'btn-gradient hover:brightness-[1.05] active:brightness-95',
 };
 const SIZES: Record<Size, string> = {
   sm: 'h-9 px-3 text-[15px] rounded-full gap-1.5',
@@ -69,16 +70,19 @@ export function IconButton({ label, children, className, variant = 'ghost', ...r
 
 export function Card({ className, children, as: As = 'section', ...rest }: { className?: string; children: ReactNode; as?: 'section' | 'div' | 'article'; [k: string]: unknown }) {
   return (
-    <As className={cx('rounded-xl2 bg-surface shadow-card ring-1 ring-black/[0.03] dark:ring-white/[0.06]', className)} {...rest}>
+    <As className={cx('rounded-xl2 bg-surface/90 shadow-card ring-1 ring-black/[0.03] dark:ring-white/[0.06]', className)} {...rest}>
       {children}
     </As>
   );
 }
 
-export function SectionTitle({ children, action, id }: { children: ReactNode; action?: ReactNode; id?: string }) {
+export function SectionTitle({ children, action, id, kicker }: { children: ReactNode; action?: ReactNode; id?: string; kicker?: ReactNode }) {
   return (
     <div className="mb-3 mt-9 flex items-end justify-between gap-3 px-1 first:mt-0">
-      <h2 id={id} className="text-[22px] font-bold tracking-[-0.02em] lg:text-[20px]">{children}</h2>
+      <div className="min-w-0">
+        {kicker && <p className="eyebrow mb-1">{kicker}</p>}
+        <h2 id={id} className="text-[22px] font-bold tracking-[-0.02em] lg:text-[20px]">{children}</h2>
+      </div>
       {action}
     </div>
   );

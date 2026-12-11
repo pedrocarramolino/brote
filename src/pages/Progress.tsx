@@ -131,7 +131,7 @@ export function ProgressPage() {
 
   return (
     <>
-      <PageHeader title="Progreso" subtitle="Peso, alimentación y hábitos" />
+      <PageHeader kicker="Tu evolución" title="Progreso" subtitle="Peso, alimentación y hábitos" />
 
       <Segmented className="mb-5 max-w-md" label="Periodo" value={period} onChange={setPeriod} options={PERIODS} />
 

@@ -45,6 +45,7 @@ export function ActivityPage({ weekParam }: { weekParam: string | null }) {
   return (
     <>
       <PageHeader
+        kicker="Movimiento"
         title="Actividad física"
         subtitle={data.profile.training ? `Plan basado en tu preferencia: ${PREF_LABEL[data.profile.training]}` : 'Organiza tu actividad semanal'}
         actions={<IconButton label="Registrar sesión" variant="primary" onClick={() => setSession({ date: today, entry: null })}><Plus size={22} /></IconButton>}

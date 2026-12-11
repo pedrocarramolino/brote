@@ -210,7 +210,7 @@ export function DishEditor({ open, onClose, recipe, onSaved, initialName, templa
             {!meal && showErrors && errors.length > 0 && <p className="mb-2 text-center text-[13px] font-medium text-danger" role="alert">{errors[0]}</p>}
             {meal && mealError && <p className="mb-2 text-center text-[13px] font-medium text-danger" role="alert" data-meal-error>{mealError}</p>}
             {meal ? (
-              <Button className="w-full" onClick={save} data-log-meal>{mealEntry ? 'Guardar cambios' : `Registrar en ${SLOT_META[slot].label.toLowerCase()}`}</Button>
+              <Button variant="gradient" className="w-full" onClick={save} data-log-meal>{mealEntry ? 'Guardar cambios' : `Registrar en ${SLOT_META[slot].label.toLowerCase()}`}</Button>
             ) : (
               <Button className="w-full" onClick={save} data-save-dish>Guardar plato</Button>
             )}

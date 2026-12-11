@@ -159,6 +159,7 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
   return (
     <>
       <PageHeader
+        kicker="Recetas y platos"
         title="Cocina"
         subtitle={`${library.length} recetas${mine.length ? ` · ${mine.length} ${mine.length === 1 ? 'plato tuyo' : 'platos tuyos'}` : ''}`}
         actions={

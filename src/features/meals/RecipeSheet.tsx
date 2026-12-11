@@ -139,12 +139,12 @@ export function RecipeSheet({ recipe, open, onClose, meal, onSwap, onAddToPlan, 
         ) : onAddToPlan || onLogDish ? (
           <div className="flex gap-2">
             {onLogDish && (
-              <Button variant="secondary" className="min-w-0 flex-1" icon={<UtensilsCrossed size={18} />} onClick={() => onLogDish(recipe)} data-log-dish>
-                Registrar hoy
+              <Button variant="gradient" className="min-w-0 flex-[1.3]" icon={<UtensilsCrossed size={18} />} onClick={() => onLogDish(recipe)} data-log-dish>
+                Registrar comida
               </Button>
             )}
             {onAddToPlan && (
-              <Button className="min-w-0 flex-[1.3]" icon={<CalendarPlus size={18} />} onClick={onAddToPlan} data-add-to-plan>
+              <Button variant={onLogDish ? 'secondary' : 'primary'} className="min-w-0 flex-1" icon={<CalendarPlus size={18} />} onClick={onAddToPlan} data-add-to-plan>
                 Añadir al menú
               </Button>
             )}
@@ -152,7 +152,7 @@ export function RecipeSheet({ recipe, open, onClose, meal, onSwap, onAddToPlan, 
         ) : undefined
       }
     >
-      <RecipeCover recipe={recipe} size="full" className="mb-3 h-40 w-full" rounded="rounded-[18px]" labelled={!recipe.imageUrl} />
+      <RecipeCover recipe={recipe} size="full" className="mb-4 aspect-[16/10] w-full shadow-soft" rounded="rounded-[22px]" labelled={!recipe.imageUrl} />
       {mine && <p className="mb-2"><Badge tone="accent">Mi plato</Badge></p>}
       {(mine ? recipe.description : recipe.title ? recipe.name : undefined) && (
         <p className="mb-3 text-[16px] leading-snug text-ink2" data-recipe-description>{mine ? recipe.description : recipe.name}</p>

@@ -28,6 +28,7 @@ export function RecommendedRail({ date, slot, onOpen, onSeeAll, limit = 8, title
   if (!recs.length) return null;
   return (
     <section aria-labelledby="rec-title" data-recommended={slot}>
+      <p className="eyebrow mb-1 px-1">Cocina · recomendadas</p>
       <div className="mb-1 flex items-end justify-between gap-3 px-1">
         <h2 id="rec-title" className="text-[22px] font-bold tracking-[-0.02em] lg:text-[20px]">{title ?? `Para tu ${label}`}</h2>
         {onSeeAll && (
