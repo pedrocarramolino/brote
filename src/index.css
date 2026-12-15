@@ -17,6 +17,8 @@
   /* lienzo (color de la sección; por defecto, el verde de Inicio) */
   --bg: 220 238 226;
   --surface: 255 255 255;
+  /* cabecera (isla de arriba), zona de la hora y theme-color: blanco en claro, negro en oscuro */
+  --head: 255 255 255;
   --surface-2: 199 225 209;
   --line: 182 212 194;
   --ink: 22 24 21;
@@ -54,13 +56,9 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: 11 29 20;
+    /* el lienzo es el mismo pastel que en claro (con su texto oscuro); solo las islas se oscurecen */
     --surface: 28 28 30;
-    --surface-2: 30 56 43;
-    --line: 40 70 55;
-    --ink: 242 243 240;
-    --ink-2: 170 175 166;
-    --ink-3: 143 148 137;
+    --head: 0 0 0;
     --isl-bg: 0 0 0;
     --isl-surface-2: 44 44 46;
     --isl-line: 56 56 58;
@@ -68,11 +66,11 @@
     --isl-ink-2: 170 175 166;
     --isl-ink-3: 143 148 137;
     --isl-scheme: dark;
-    --accent: 92 184 128;
-    --accent-ink: 6 30 16;
-    --accent-soft: 24 50 34;
-    --accent-deep: 120 205 150;
-    --accent-2: 80 190 175;
+    --isl-accent: 92 184 128;
+    --isl-accent-ink: 6 30 16;
+    --isl-accent-soft: 24 50 34;
+    --isl-accent-deep: 120 205 150;
+    --isl-accent-2: 80 190 175;
     --pick: 255 69 79;
     --protein: 236 135 103;
     --carbs: 110 160 230;
@@ -81,7 +79,7 @@
     --burn: 255 146 72;
     --warn-soft: 56 42 14;
     --danger: 255 105 97;
-    color-scheme: dark;
+    color-scheme: light;
     --raised: 99 99 102;
     --switch-off: 58 58 62;
     --switch-edge: 126 126 134;
@@ -114,6 +112,28 @@
   --dx-text-3: rgb(var(--isl-ink-3));
   --dx-sep: rgb(var(--isl-line));
   --dx-border: rgb(var(--isl-line));
+  --dx-blue: rgb(var(--accent));
+  --dx-blue-soft: rgb(var(--accent-soft));
+  --dx-blue-ink: rgb(var(--accent-deep));
+  --dx-primary-bg: rgb(var(--accent));
+  --dx-primary-text: rgb(var(--accent-ink));
+  --dx-success: rgb(var(--accent-deep));
+  --dx-chart-faint: rgb(var(--accent) / 0.28);
+  --dx-chart-area: rgb(var(--accent) / 0.12);
+  --dx-fig-hl: rgb(var(--accent));
+}
+/* Acentos: sobre el lienzo pastel se usan los del modo claro; en oscuro, dentro de las islas
+   (oscuras) se cambian por los suyos (--isl-accent*) para que se lean bien. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.bg-surface, .island, [role="dialog"], [class~="bg-surface/90"], [class~="bg-surface/95"], [class~="bg-surface/80"], [class~="bg-surface/60"]),
+  :root:not([data-theme="light"]) .dx :where(.card, .panel, .list, .btn-secondary, .btn-danger, .segment.active, .input, .chip, .sheet-panel, .sheet-footer,
+    .alert, .callout-neutral, .empty, .chart-tip, .wex, .rest-card, .cal, .onboard, .week-day, .program-card, .mob-card, .guided) {
+    --accent: var(--isl-accent);
+    --accent-ink: var(--isl-accent-ink);
+    --accent-soft: var(--isl-accent-soft);
+    --accent-deep: var(--isl-accent-deep);
+    --accent-2: var(--isl-accent-2);
+  }
 }
 /* Color del texto en las islas de Entreno. Los contenedores neutros usan .dx.dx.dx para ganar
    a «color: inherit» (botones y tarjetas-botón de Entreno); botones, chips y avisos con color
@@ -137,7 +157,7 @@
   margin: calc(-1 * max(16px, env(safe-area-inset-top))) calc(-1 * max(16px, env(safe-area-inset-right))) 22px calc(-1 * max(16px, env(safe-area-inset-left)));
   padding: calc(max(16px, env(safe-area-inset-top)) + 6px) max(16px, env(safe-area-inset-right)) 22px max(16px, env(safe-area-inset-left));
   border-radius: 0 0 36px 36px;
-  background: rgb(var(--surface));
+  background: rgb(var(--head));
 }
 @media (min-width: 640px) {
   .page-island {
@@ -163,14 +183,14 @@
 .compact-bar[data-on='1'] { pointer-events: auto; }
 .compact-bar-island {
   position: relative; z-index: 1;
-  background: rgb(var(--surface));
+  background: rgb(var(--head));
   padding: calc(env(safe-area-inset-top) + 8px) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
   border-radius: 0 0 26px 26px;
   box-shadow: 0 10px 30px -14px rgb(0 0 0 / 0.55);
 }
 .compact-drip {
   position: absolute; top: calc(100% - 1px); left: max(22px, env(safe-area-inset-left));
-  background: rgb(var(--surface));
+  background: rgb(var(--head));
   padding: 4px 6px 6px;
   border-radius: 0 0 22px 22px;
   transform-origin: 50% 0;
@@ -182,8 +202,8 @@
 .compact-drip::before, .compact-drip::after {
   content: ''; position: absolute; top: 0; width: 14px; height: 14px; pointer-events: none;
 }
-.compact-drip::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 13.5px, rgb(var(--surface)) 14px); }
-.compact-drip::after { left: 100%; background: radial-gradient(circle at 100% 100%, transparent 13.5px, rgb(var(--surface)) 14px); }
+.compact-drip::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 13.5px, rgb(var(--head)) 14px); }
+.compact-drip::after { left: 100%; background: radial-gradient(circle at 100% 100%, transparent 13.5px, rgb(var(--head)) 14px); }
 /* la cabecera grande se desvanece y se aleja al bajar (--q la pone CompactDayBar) */
 .head-fade {
   opacity: calc(1 - var(--q, 0) * 1.5);
@@ -227,25 +247,19 @@
   --accent: 23 117 125; --accent-ink: 255 255 255; --accent-soft: 223 240 241; --accent-deep: 15 92 99; --accent-2: 44 96 168;
 }
 @media (prefers-color-scheme: dark) {
-  :root[data-mode="recetas"]:not([data-theme="light"]) { --accent: 240 128 122; --accent-ink: 40 8 10; --accent-soft: 62 26 30; --accent-deep: 250 165 156; --accent-2: 226 120 170; }
-  :root[data-mode="entreno"]:not([data-theme="light"]) { --accent: 138 166 245; --accent-ink: 8 16 42; --accent-soft: 24 32 64; --accent-deep: 170 192 250; --accent-2: 176 146 244; }
-  :root[data-mode="progreso"]:not([data-theme="light"]) { --accent: 92 196 200; --accent-ink: 4 30 32; --accent-soft: 20 48 52; --accent-deep: 135 216 220; --accent-2: 110 160 230; }
+  :root[data-mode="recetas"]:not([data-theme="light"]) { --isl-accent: 240 128 122; --isl-accent-ink: 40 8 10; --isl-accent-soft: 62 26 30; --isl-accent-deep: 250 165 156; --isl-accent-2: 226 120 170; }
+  :root[data-mode="entreno"]:not([data-theme="light"]) { --isl-accent: 138 166 245; --isl-accent-ink: 8 16 42; --isl-accent-soft: 24 32 64; --isl-accent-deep: 170 192 250; --isl-accent-2: 176 146 244; }
+  :root[data-mode="progreso"]:not([data-theme="light"]) { --isl-accent: 92 196 200; --isl-accent-ink: 4 30 32; --isl-accent-soft: 20 48 52; --isl-accent-deep: 135 216 220; --isl-accent-2: 110 160 230; }
 }
 
-/* Lienzo por sección: pastel suave en claro y tono profundo (casi negro) en oscuro.
+/* Lienzo por sección: el mismo pastel suave en claro y en oscuro.
    Inicio verde, Cocina rosa, Entreno morado, Progreso turquesa, Perfil arena. */
 :root[data-mode="recetas"] { --bg: 249 228 231; --surface-2: 241 207 213; --line: 230 190 198; }
 :root[data-mode="entreno"] { --bg: 233 227 249; --surface-2: 215 206 242; --line: 200 189 234; }
 :root[data-mode="progreso"] { --bg: 219 238 240; --surface-2: 196 226 229; --line: 178 213 217; }
 :root[data-mode="perfil"] { --bg: 246 236 219; --surface-2: 237 221 194; --line: 225 206 175; }
-@media (prefers-color-scheme: dark) {
-  :root[data-mode="hoy"]:not([data-theme="light"]) { --bg: 11 29 20; --surface-2: 30 56 43; --line: 40 70 55; }
-  :root[data-mode="recetas"]:not([data-theme="light"]) { --bg: 35 16 22; --surface-2: 64 34 44; --line: 80 44 56; }
-  :root[data-mode="entreno"]:not([data-theme="light"]) { --bg: 24 18 42; --surface-2: 46 37 74; --line: 60 49 92; }
-  :root[data-mode="progreso"]:not([data-theme="light"]) { --bg: 9 29 32; --surface-2: 25 54 58; --line: 34 68 72; }
-  :root[data-mode="perfil"]:not([data-theme="light"]) { --bg: 33 25 13; --surface-2: 61 48 28; --line: 76 60 36; }
-}
-html { background: rgb(var(--bg)); }
+/* lo que iOS pinta detrás de la hora (y el rebote del scroll) es el color de la cabecera: sin corte */
+html { background: rgb(var(--head)); }
 
 /* Fondo: lienzo liso del color de la sección (capa propia; cambia con un fundido suave) */
 body::before {
