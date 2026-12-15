@@ -9,19 +9,19 @@
    Se sigue la apariencia del sistema (claro/oscuro), sin interruptor propio.
 ------------------------------------------------------------------- */
 /*
- * Lienzo negro con «islas» (tarjetas, cabeceras, hojas) blancas de esquinas grandes.
- * Las variables de :root son las del LIENZO (texto claro sobre negro); dentro de cada isla
+ * Lienzo de color (uno por sección, suave) con «islas» (tarjetas, cabeceras, hojas) blancas de esquinas grandes.
+ * Las variables de :root son las del LIENZO (texto oscuro sobre pastel en claro, claro sobre tono profundo en oscuro); dentro de cada isla
  * (ver ISLAS más abajo) se cambian por las de la isla (texto oscuro sobre blanco).
  */
 :root {
-  /* lienzo */
-  --bg: 0 0 0;
+  /* lienzo (color de la sección; por defecto, el verde de Inicio) */
+  --bg: 220 238 226;
   --surface: 255 255 255;
-  --surface-2: 30 30 33;
-  --line: 52 52 56;
-  --ink: 246 246 243;
-  --ink-2: 200 202 196;
-  --ink-3: 160 163 156;
+  --surface-2: 199 225 209;
+  --line: 182 212 194;
+  --ink: 22 24 21;
+  --ink-2: 60 67 58;
+  --ink-3: 80 88 78;
   /* islas */
   --isl-bg: 246 245 241;
   --isl-surface-2: 240 239 234;
@@ -49,15 +49,15 @@
   --raised: 255 255 255;
   --switch-off: 228 231 224;
   --switch-edge: 133 140 129;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: 0 0 0;
+    --bg: 11 29 20;
     --surface: 28 28 30;
-    --surface-2: 44 44 46;
-    --line: 56 56 58;
+    --surface-2: 30 56 43;
+    --line: 40 70 55;
     --ink: 242 243 240;
     --ink-2: 170 175 166;
     --ink-3: 143 148 137;
@@ -232,11 +232,27 @@
   :root[data-mode="progreso"]:not([data-theme="light"]) { --accent: 92 196 200; --accent-ink: 4 30 32; --accent-soft: 20 48 52; --accent-deep: 135 216 220; --accent-2: 110 160 230; }
 }
 
-/* Fondo: lienzo negro liso (capa propia, no se repinta) */
+/* Lienzo por sección: pastel suave en claro y tono profundo (casi negro) en oscuro.
+   Inicio verde, Cocina rosa, Entreno morado, Progreso turquesa, Perfil arena. */
+:root[data-mode="recetas"] { --bg: 249 228 231; --surface-2: 241 207 213; --line: 230 190 198; }
+:root[data-mode="entreno"] { --bg: 233 227 249; --surface-2: 215 206 242; --line: 200 189 234; }
+:root[data-mode="progreso"] { --bg: 219 238 240; --surface-2: 196 226 229; --line: 178 213 217; }
+:root[data-mode="perfil"] { --bg: 246 236 219; --surface-2: 237 221 194; --line: 225 206 175; }
+@media (prefers-color-scheme: dark) {
+  :root[data-mode="hoy"]:not([data-theme="light"]) { --bg: 11 29 20; --surface-2: 30 56 43; --line: 40 70 55; }
+  :root[data-mode="recetas"]:not([data-theme="light"]) { --bg: 35 16 22; --surface-2: 64 34 44; --line: 80 44 56; }
+  :root[data-mode="entreno"]:not([data-theme="light"]) { --bg: 24 18 42; --surface-2: 46 37 74; --line: 60 49 92; }
+  :root[data-mode="progreso"]:not([data-theme="light"]) { --bg: 9 29 32; --surface-2: 25 54 58; --line: 34 68 72; }
+  :root[data-mode="perfil"]:not([data-theme="light"]) { --bg: 33 25 13; --surface-2: 61 48 28; --line: 76 60 36; }
+}
+html { background: rgb(var(--bg)); }
+
+/* Fondo: lienzo liso del color de la sección (capa propia; cambia con un fundido suave) */
 body::before {
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: rgb(var(--bg));
   transform: translateZ(0);
+  transition: background-color .45s ease;
 }
 
 /* Etiqueta pequeña en mayúsculas y monoespaciada sobre bloques y datos */
