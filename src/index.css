@@ -171,6 +171,18 @@
   .page-island { margin: 0 0 24px; padding: 26px 30px; border-radius: 32px; }
 }
 
+/* Isla de la hora: tapa fija del color de la cabecera con las esquinas de abajo redondeadas.
+   Arriba del todo se funde con la cabecera (mismo color); al bajar, el contenido pasa por debajo. */
+.status-cap {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 29; pointer-events: none;
+  height: env(safe-area-inset-top);
+  background: rgb(var(--head));
+  border-radius: 0 0 22px 22px;
+  transition: box-shadow .25s ease;
+}
+.status-cap[data-on='1'] { box-shadow: 0 8px 22px -12px rgb(0 0 0 / 0.45); }
+@media (min-width: 1024px) { .status-cap { display: none; } }
+
 /* Cabecera compacta de Hoy al hacer scroll (CompactDayBar): baja con --p (0→1) y de ella
    «gotea» la próxima comida con rebote elástico. Solo transform y opacity. */
 .compact-bar {
@@ -189,7 +201,8 @@
   box-shadow: 0 10px 30px -14px rgb(0 0 0 / 0.55);
 }
 .compact-drip {
-  position: absolute; top: calc(100% - 1px); left: max(22px, env(safe-area-inset-left));
+  /* lejos de la esquina redondeada de la isla (26 px) para que la unión cóncava quede en la parte recta */
+  position: absolute; top: calc(100% - 1px); left: max(48px, calc(env(safe-area-inset-left) + 34px));
   background: rgb(var(--head));
   padding: 4px 6px 6px;
   border-radius: 0 0 22px 22px;

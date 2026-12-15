@@ -32,6 +32,32 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
   useEffect(() => {
     document.documentElement.dataset.mode = tabFor(route);
   }, [route]);
+  // la isla de la hora lleva sombra solo cuando ya hay contenido pasando por debajo
+  const capRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const cap = capRef.current;
+    if (!cap) return;
+    let raf = 0;
+    let on = false;
+    const update = () => {
+      raf = 0;
+      const head = document.querySelector<HTMLElement>('[data-page-island], .page-island');
+      const next = head ? head.getBoundingClientRect().bottom < cap.offsetHeight + 8 : window.scrollY > 4;
+      if (next !== on) {
+        on = next;
+        cap.dataset.on = on ? '1' : '';
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [route]);
   return (
     <div className="min-h-dvh lg:flex">
       {/* Barra lateral (escritorio y iPad horizontal) */}
@@ -66,6 +92,9 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
 
       {/* Barra de pestañas (móvil y tableta vertical) */}
 
+      {/* Isla fija detrás de la hora y la isla dinámica: del color de la cabecera, así el contenido
+          pasa por debajo limpio al bajar (sin el degradado de iOS sobre el lienzo) */}
+      <div ref={capRef} className="status-cap" aria-hidden="true" data-status-cap />
       <nav aria-label="Secciones principales" className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pl-[max(12px,env(safe-area-inset-left))] pr-[max(12px,env(safe-area-inset-right))] lg:hidden" data-tabbar>
         <ul className="material-bar relative mx-auto flex max-w-md items-stretch gap-1 overflow-hidden rounded-[30px] p-1.5 shadow-float ring-1 ring-white/[0.08]">
           {PRIMARY.map(({ route: r, label, icon: Icon }) => {
