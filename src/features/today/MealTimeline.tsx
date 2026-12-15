@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { qtyLabel } from '../meals/QuantityEditor';
 import { ArrowLeftRight, Ban, Check, ChevronRight, Cookie, Minus, Plus, PartyPopper, RotateCcw, UtensilsCrossed } from 'lucide-react';
 import type { FoodLogEntry, ISODate, MealSlot, PlannedMeal } from '../../types';
@@ -23,6 +24,28 @@ interface Props {
   onEditLog: (e: FoodLogEntry) => void;
   /** añadir un picoteo (algo comido fuera de las comidas) */
   onAddSnack?: () => void;
+}
+
+/** Color de la barra de cada comida (como las asignaturas de un horario). */
+export const SLOT_COLOR: Record<MealSlot, string> = {
+  desayuno: '#3B82F6',
+  mediamanana: '#8B5CF6',
+  comida: '#E6202E',
+  merienda: '#F5A70B',
+  cena: '#22A35A',
+};
+
+const toMin = (t: string) => {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + (m || 0);
+};
+/** «PAUSA 3 H», «PAUSA 2 H 30 MIN»… entre una comida y la siguiente. */
+export function gapLabel(from: string, to: string): string | null {
+  const d = toMin(to) - toMin(from);
+  if (!(d > 0)) return null;
+  const h = Math.floor(d / 60);
+  const m = d % 60;
+  return `Pausa ${h ? `${h} h` : ''}${h && m ? ' ' : ''}${m ? `${m} min` : ''}`;
 }
 
 export function StatusNode({ meal, onToggle, size = 30 }: { meal: PlannedMeal; onToggle: () => void; size?: number }) {
@@ -57,7 +80,7 @@ export function MealTimeline({ date, meals, onOpenRecipe, onSwap, onAddFood, onE
   const slots = slotsOrdered(data.profile.mealSlots);
 
   return (
-    <ol className="relative">
+    <ol className="island overflow-hidden rounded-[28px] bg-surface py-1.5 shadow-card ring-1 ring-black/[0.03] dark:ring-white/[0.06]" data-meal-island>
       {slots.map((slot, i) => {
         const meal = meals.find((m) => m.slot === slot);
         const eaten = replacingLog(data, date, slot);
@@ -65,32 +88,19 @@ export function MealTimeline({ date, meals, onOpenRecipe, onSwap, onAddFood, onE
         const recipe = meal ? getRecipe(data, meal.recipeId) : undefined;
         const n = meal ? plannedMealNutrition(data, meal).macros : null;
         const time = data.profile.schedule[slot] ?? SLOT_META[slot].time;
-        const last = i === slots.length - 1 && !onAddSnack;
+        const prev = i > 0 ? data.profile.schedule[slots[i - 1]] ?? SLOT_META[slots[i - 1]].time : null;
+        const gap = prev ? gapLabel(prev, time) : null;
         const done = !!eaten || meal?.status === 'hecha';
         const eatenKcal = eaten ? logEntryMacros(data, eaten)?.kcal ?? 0 : 0;
         return (
-          <li key={slot} className="relative flex gap-2.5 pb-4 sm:gap-4" data-slot={slot} data-slot-eaten={eaten ? '1' : undefined}>
-            {/* Columna de hora y línea temporal */}
-            <div className="flex w-[44px] shrink-0 flex-col items-center pt-3.5 sm:w-[60px]">
-              <span className="tabular text-[13px] font-semibold text-ink2">{time}</span>
-              <div className="mt-2.5">
-                {eaten ? (
-                  <button type="button" onClick={() => onEditLog(eaten)} aria-label={`${SLOT_META[slot].label}: registrado lo que has comido`} className="press -m-[7px] flex shrink-0 items-center justify-center rounded-full p-[7px]" data-eaten-tick>
-                    <span className="anim-pop flex h-[30px] w-[30px] items-center justify-center rounded-full bg-accent text-accentInk"><Check size={17} strokeWidth={3} /></span>
-                  </button>
-                ) : meal ? (
-                  <StatusNode meal={meal} onToggle={() => toggleDone(meal)} />
-                ) : (
-                  <span className="block h-[30px] w-[30px] rounded-full border-2 border-dashed border-line" />
-                )}
-              </div>
-              {!last && <span className={cx('mt-2 w-[2px] flex-1 rounded-full', done ? 'bg-accent/40' : 'bg-line')} aria-hidden="true" />}
-            </div>
-
+          <Fragment key={slot}>
+          {i > 0 && <GapRow label={gap} />}
+          <li className={cx('relative flex gap-3 px-3 py-2 transition-opacity sm:px-4', !eaten && meal?.status === 'omitida' && 'opacity-60')} data-slot={slot} data-slot-eaten={eaten ? '1' : undefined}>
+            <span className={cx('my-1 w-[5px] shrink-0 rounded-full transition-opacity', !done && meal?.status === 'omitida' && 'opacity-40')} style={{ background: SLOT_COLOR[slot] }} aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <div className={cx('rounded-xl2 bg-surface shadow-card ring-1 transition-opacity', done ? 'ring-accent/25' : 'ring-line/60', !eaten && meal?.status === 'omitida' && 'opacity-60')}>
-                <div className="flex items-center justify-between gap-2 px-4 pb-0 pt-3">
-                  <h3 className="text-[13px] font-semibold uppercase tracking-wide text-ink3">{SLOT_META[slot].label}</h3>
+                <div className="flex items-center justify-between gap-2 pl-1 pt-1">
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                  <h3 className="text-[12px] font-bold uppercase tracking-[0.08em] text-ink3">{SLOT_META[slot].label}</h3>
                   {eaten ? (
                     <span className="tabular inline-flex items-center gap-1 rounded-full bg-accentSoft px-2.5 py-0.5 text-[12px] font-semibold text-accent-deep" data-eaten-badge><Check size={13} strokeWidth={3} /> Comido · {n0(eatenKcal)} kcal</span>
                   ) : meal?.status === 'omitida' ? (
@@ -98,11 +108,24 @@ export function MealTimeline({ date, meals, onOpenRecipe, onSwap, onAddFood, onE
                   ) : meal?.status === 'hecha' ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-accentSoft px-2.5 py-0.5 text-[12px] font-semibold text-accent-deep"><Check size={13} strokeWidth={3} /> Hecha</span>
                   ) : null}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2.5">
+                    <span className="tabular text-[14px] font-semibold text-ink2">{time}</span>
+                    {eaten ? (
+                      <button type="button" onClick={() => onEditLog(eaten)} aria-label={`${SLOT_META[slot].label}: registrado lo que has comido`} className="press -m-[7px] flex shrink-0 items-center justify-center rounded-full p-[7px]" data-eaten-tick>
+                        <span className="anim-pop flex h-[28px] w-[28px] items-center justify-center rounded-full bg-accent text-accentInk"><Check size={16} strokeWidth={3} /></span>
+                      </button>
+                    ) : meal ? (
+                      <StatusNode meal={meal} onToggle={() => toggleDone(meal)} size={28} />
+                    ) : (
+                      <span className="block h-[28px] w-[28px] rounded-full border-2 border-dashed border-line" />
+                    )}
+                  </div>
                 </div>
 
                 {eaten ? (
                   <>
-                    <button type="button" onClick={() => onEditLog(eaten)} className="mx-2 mb-1 mt-1 flex w-[calc(100%-1rem)] items-center gap-3 rounded-[14px] p-2 text-left hover:bg-surface2/60" data-eaten-entry>
+                    <button type="button" onClick={() => onEditLog(eaten)} className="mt-1 flex w-full items-center gap-3 rounded-[14px] p-1 text-left hover:bg-surface2/60" data-eaten-entry>
                       <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[14px] bg-accentSoft text-accent-deep" aria-hidden="true"><UtensilsCrossed size={22} strokeWidth={1.8} /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[16px] font-semibold leading-snug">{eaten.snapshot?.name ?? 'Lo que he comido'}</span>
@@ -113,7 +136,7 @@ export function MealTimeline({ date, meals, onOpenRecipe, onSwap, onAddFood, onE
                       <ChevronRight size={18} className="shrink-0 text-ink3" />
                     </button>
                     {meal && !meal.free && (
-                      <button type="button" data-open-recipe={meal.id} onClick={() => recipe && onOpenRecipe(meal)} disabled={!recipe} className="mx-4 mb-2 flex w-[calc(100%-2rem)] items-center gap-2.5 rounded-[12px] border border-dashed border-line px-2.5 py-2 text-left" data-replaced-proposal>
+                      <button type="button" data-open-recipe={meal.id} onClick={() => recipe && onOpenRecipe(meal)} disabled={!recipe} className="mb-1 mt-1.5 flex w-full items-center gap-2.5 rounded-[12px] border border-dashed border-line px-2.5 py-2 text-left" data-replaced-proposal>
                         <RecipeCover recipe={recipe} size={30} rounded="rounded-[9px]" className="opacity-60" />
                         <span className="min-w-0 flex-1">
                           <span className="block text-[12px] font-semibold uppercase tracking-wide text-ink3">Propuesto · no se suma</span>
@@ -124,9 +147,9 @@ export function MealTimeline({ date, meals, onOpenRecipe, onSwap, onAddFood, onE
                     )}
                   </>
                 ) : meal ? (
-                  <div className="flex items-center gap-1 pb-2 pl-2 pr-1">
+                  <div className="flex items-center gap-1">
                     {meal.free ? (
-                      <div className="flex min-w-0 flex-1 items-center gap-3 p-2" data-free-meal={meal.id}>
+                      <div className="flex min-w-0 flex-1 items-center gap-3 p-1 pt-1.5" data-free-meal={meal.id}>
                         <FreeMealCover size={52} />
                         <span className="min-w-0 flex-1">
                           <span className="block text-[16px] font-semibold leading-snug">Comida libre</span>
@@ -134,7 +157,7 @@ export function MealTimeline({ date, meals, onOpenRecipe, onSwap, onAddFood, onE
                         </span>
                       </div>
                     ) : (
-                    <button type="button" data-open-recipe={meal.id} onClick={() => onOpenRecipe(meal)} className="flex min-w-0 flex-1 items-center gap-3 rounded-[14px] p-2 text-left hover:bg-surface2/60" disabled={!recipe}>
+                    <button type="button" data-open-recipe={meal.id} onClick={() => onOpenRecipe(meal)} className="flex min-w-0 flex-1 items-center gap-3 rounded-[14px] p-1 pt-1.5 text-left hover:bg-surface2/60" disabled={!recipe}>
                       <RecipeCover recipe={recipe} size={52} />
                       <span className="min-w-0 flex-1">
                         <span className={cx('block text-[16px] font-semibold leading-snug', meal.status === 'omitida' && 'line-through')}>
@@ -166,11 +189,11 @@ export function MealTimeline({ date, meals, onOpenRecipe, onSwap, onAddFood, onE
                     />
                   </div>
                 ) : (
-                  <p className="px-4 pb-3 pt-1 text-[14px] text-ink2">Sin plato planificado.</p>
+                  <p className="pb-1 pl-1 pt-1 text-[14px] text-ink2">Sin plato planificado.</p>
                 )}
 
                 {logs.length > 0 && (
-                  <ul className="mx-4 border-t border-line/60 py-1.5">
+                  <ul className="mt-1 border-t border-line/60 py-1 pl-1">
                     {logs.map((l) => {
                       const f = l.snapshot ? undefined : getFood(data, l.foodId);
                       const m = logEntryMacros(data, l);
@@ -189,21 +212,22 @@ export function MealTimeline({ date, meals, onOpenRecipe, onSwap, onAddFood, onE
                   </ul>
                 )}
 
-                <div className="flex gap-1 border-t border-line/60 px-2 py-1">
+                <div className="-ml-2 flex gap-1">
                   {meal && !eaten && (
-                    <button type="button" onClick={() => onSwap(meal)} className="press inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[14px] font-semibold text-accent hover:bg-accentSoft/60">
+                    <button type="button" onClick={() => onSwap(meal)} className="press inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold text-accent hover:bg-accentSoft/60">
                       <ArrowLeftRight size={16} /> Cambiar<span className="hidden sm:inline">&nbsp;plato</span>
                     </button>
                   )}
-                  <button type="button" onClick={() => onAddFood(slot)} className="press inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[14px] font-semibold text-accent hover:bg-accentSoft/60">
+                  <button type="button" onClick={() => onAddFood(slot)} className="press inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold text-accent hover:bg-accentSoft/60">
                     <Plus size={16} /> <span className="sm:hidden">Alimento</span><span className="hidden sm:inline">Añadir alimento</span>
                   </button>
                 </div>
-              </div>
             </div>
           </li>
+          </Fragment>
         );
       })}
+      {onAddSnack && <GapRow label="Fuera de horas" />}
       {onAddSnack && <SnackCard date={date} onAdd={onAddSnack} onEditLog={onEditLog} />}
     </ol>
   );
@@ -218,19 +242,15 @@ function SnackCard({ date, onAdd, onEditLog }: { date: ISODate; onAdd: () => voi
   const logs = data.log.filter((l) => l.date === date && l.snack).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const total = logs.reduce((a, l) => a + (logEntryMacros(data, l)?.kcal ?? 0), 0);
   return (
-    <li className="relative flex gap-2.5 pb-4 sm:gap-4" data-snack-card>
-      <div className="flex w-[44px] shrink-0 flex-col items-center pt-3.5 sm:w-[60px]">
-        <span className="text-[12px] font-semibold text-ink3">Extra</span>
-        <span className="mt-2.5 flex h-[30px] w-[30px] items-center justify-center rounded-full bg-surface2 text-ink2"><Cookie size={16} aria-hidden="true" /></span>
-      </div>
+    <li className="relative flex gap-3 px-3 py-2 sm:px-4" data-snack-card>
+      <span className="my-1 w-[5px] shrink-0 rounded-full bg-ink3/40" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <div className="rounded-xl2 bg-surface shadow-card ring-1 ring-line/60">
-          <div className="flex items-center justify-between px-4 pb-0 pt-3">
-            <h3 className="text-[13px] font-semibold uppercase tracking-wide text-ink3">Picoteo</h3>
-            {logs.length > 0 && <span className="tabular text-[13px] font-semibold text-ink2" data-snack-total>{n0(total)} kcal</span>}
+          <div className="flex items-center justify-between gap-2 pl-1 pt-1">
+            <h3 className="text-[12px] font-bold uppercase tracking-[0.08em] text-ink3">Picoteo</h3>
+            {logs.length > 0 ? <span className="tabular text-[14px] font-semibold text-ink2" data-snack-total>{n0(total)} kcal</span> : <Cookie size={18} className="text-ink3" aria-hidden="true" />}
           </div>
           {logs.length ? (
-            <ul className="mx-4 py-1.5">
+            <ul className="py-1 pl-1">
               {logs.map((l) => {
                 const f = l.snapshot ? undefined : getFood(data, l.foodId);
                 const m = logEntryMacros(data, l);
@@ -248,15 +268,25 @@ function SnackCard({ date, onAdd, onEditLog }: { date: ISODate; onAdd: () => voi
               })}
             </ul>
           ) : (
-            <p className="px-4 pb-2 pt-1 text-[14px] text-ink2">¿Has comido algo fuera de las comidas? Anótalo aquí con sus calorías.</p>
+            <p className="pb-1 pl-1 pt-1 text-[14px] text-ink2">¿Has comido algo fuera de las comidas? Anótalo aquí con sus calorías.</p>
           )}
-          <div className="flex gap-1 border-t border-line/60 px-2 py-1">
-            <button type="button" onClick={onAdd} className="press inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[14px] font-semibold text-accent hover:bg-accentSoft/60" data-add-snack>
+          <div className="-ml-2 flex gap-1">
+            <button type="button" onClick={onAdd} className="press inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[14px] font-semibold text-accent hover:bg-accentSoft/60" data-add-snack>
               <Plus size={16} /> Añadir picoteo
             </button>
           </div>
-        </div>
       </div>
+    </li>
+  );
+}
+
+/** Separador entre comidas, como «BREAK 15M» de un horario: «PAUSA 3 H». */
+function GapRow({ label }: { label: string | null }) {
+  return (
+    <li role="presentation" className="flex items-center gap-3 px-5 py-1" data-gap>
+      <span className="h-px flex-1 bg-line" />
+      {label && <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink3">{label}</span>}
+      <span className="h-px flex-1 bg-line" />
     </li>
   );
 }

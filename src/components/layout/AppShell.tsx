@@ -67,7 +67,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
       {/* Barra de pestañas (móvil y tableta vertical) */}
 
       <nav aria-label="Secciones principales" className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pl-[max(12px,env(safe-area-inset-left))] pr-[max(12px,env(safe-area-inset-right))] lg:hidden" data-tabbar>
-        <ul className="material-bar relative mx-auto flex max-w-md items-stretch gap-1 overflow-hidden rounded-[26px] p-1.5 shadow-float ring-1 ring-black/[0.05] dark:ring-white/[0.08]">
+        <ul className="material-bar relative mx-auto flex max-w-md items-stretch gap-1 overflow-hidden rounded-[30px] p-1.5 shadow-float ring-1 ring-white/[0.08]">
           {PRIMARY.map(({ route: r, label, icon: Icon }) => {
             const active = tabFor(route) === r;
             return (
@@ -76,8 +76,8 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
                   href={`#/${r}`}
                   aria-current={active ? 'page' : undefined}
                   className={cx(
-                    'press flex h-[52px] flex-col items-center justify-center gap-[3px] rounded-[20px] text-[11px] font-semibold tracking-[-0.01em] transition-colors',
-                    active ? 'bg-accentSoft text-accent-deep' : 'text-ink3 hover:text-ink2',
+                    'press flex h-[52px] flex-col items-center justify-center gap-[3px] rounded-[24px] text-[11px] font-semibold tracking-[-0.01em] transition-colors',
+                    active ? 'bg-surface text-ink' : 'text-ink3 hover:text-ink2',
                   )}
                   onClick={(e) => {
                     e.preventDefault();
@@ -118,9 +118,10 @@ function SideLink({ route, label, icon: Icon, active }: { route: Route; label: s
   );
 }
 
-export function PageHeader({ title, accent, subtitle, actions, eyebrow, kicker }: { title: string; accent?: string; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode; kicker?: ReactNode }) {
+export function PageHeader({ title, accent, subtitle, actions, eyebrow, kicker, children }: { title: string; accent?: string; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode; kicker?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="mb-6 flex items-end justify-between gap-3 pt-1 lg:mb-8">
+    <header className="island page-island" data-page-island>
+      <div className="flex items-end justify-between gap-3 pt-1">
       <div className="min-w-0">
         {eyebrow && <div className="mb-1 text-[14px] font-semibold text-ink3">{eyebrow}</div>}
         {kicker && <p className="eyebrow mb-1.5">{kicker}</p>}
@@ -128,6 +129,8 @@ export function PageHeader({ title, accent, subtitle, actions, eyebrow, kicker }
         {subtitle && <div className="mt-1 text-[15px] text-ink2">{subtitle}</div>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-1.5">{actions}</div>}
+      </div>
+      {children && <div className="mt-4">{children}</div>}
     </header>
   );
 }

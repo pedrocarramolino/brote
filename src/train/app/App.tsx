@@ -163,7 +163,7 @@ function Shell() {
   return (
     <div className={cx('dx-shell', fullscreen && 'is-fullscreen')}>
       {!fullscreen && (
-        <nav className="dx-subnav" aria-label="Secciones de Entreno" data-train-nav>
+        <nav className="dx-subnav island page-island" aria-label="Secciones de Entreno" data-train-nav>
           <p className="eyebrow">Entreno</p>
           <div className="dx-subnav-row">
             {TABS.map((t) => (

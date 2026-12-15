@@ -70,7 +70,7 @@ export function IconButton({ label, children, className, variant = 'ghost', ...r
 
 export function Card({ className, children, as: As = 'section', ...rest }: { className?: string; children: ReactNode; as?: 'section' | 'div' | 'article'; [k: string]: unknown }) {
   return (
-    <As className={cx('rounded-xl2 bg-surface/90 shadow-card ring-1 ring-black/[0.03] dark:ring-white/[0.06]', className)} {...rest}>
+    <As className={cx('rounded-[28px] bg-surface shadow-card ring-1 ring-black/[0.03] dark:ring-white/[0.06]', className)} {...rest}>
       {children}
     </As>
   );
@@ -160,7 +160,7 @@ export function Segmented<T extends string>({ value, onChange, options, label, c
             className={cx(
               'flex-1 rounded-[9px] px-3 font-semibold transition-all duration-200',
               size === 'sm' ? 'h-8 text-[13px]' : 'h-9 text-[14px]',
-              active ? 'bg-[rgb(var(--raised))] text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12)]' : 'text-ink2 hover:text-ink',
+              active ? 'island bg-[rgb(var(--raised))] text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12)]' : 'text-ink2 hover:text-ink',
             )}
           >
             {o.label}

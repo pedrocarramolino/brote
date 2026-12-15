@@ -1,20 +1,19 @@
 import { useMemo, useState } from 'react';
 import { Activity, ChevronLeft, ChevronRight, Flame, Footprints, Plus, Refrigerator, Scale } from 'lucide-react';
-import type { FoodLogEntry, MealSlot, PlannedMeal, Recipe } from '../types';
-import { PageHeader } from '../components/layout/AppShell';
-import { Card, IconButton, ProgressBar, SectionTitle } from '../components/ui/primitives';
+import type { AppData, FoodLogEntry, ISODate, MealSlot, PlannedMeal, Recipe } from '../types';
+import { Card, ProgressBar, SectionTitle, cx } from '../components/ui/primitives';
 import { DemoBanner } from '../components/DemoBanner';
 import { useData, useStore, useWeek } from '../store/AppStore';
 import { useToday } from '../hooks/useToday';
 import { reviewDue } from '../services/weeklyReview';
 import { WeeklyReviewCard, WeeklyReviewSheet } from '../features/review/WeeklyReview';
-import { addDays, formatDate, formatShort, formatWeekdayShort, greeting, startOfWeek, weekdayIndex } from '../lib/dates';
+import { addDays, formatDate, formatShort, formatWeekdayShort, fromISO, greeting, startOfWeek, weekDates, weekdayIndex } from '../lib/dates';
 import { n0, n1 } from '../lib/format';
 import { navigate } from '../lib/router';
 import { getRecipe, SLOT_META, slotsOrdered } from '../services/catalog';
-import { dayTotals } from '../services/nutrition';
+import { dayTotals, plannedMealNutrition, replacingLog } from '../services/nutrition';
 import { NutritionSummary } from '../features/today/NutritionSummary';
-import { MealTimeline } from '../features/today/MealTimeline';
+import { MealTimeline, SLOT_COLOR } from '../features/today/MealTimeline';
 import { HabitsCard } from '../features/today/HabitsCard';
 import { RecipeSheet } from '../features/meals/RecipeSheet';
 import { SwapSheet } from '../features/meals/SwapSheet';
@@ -25,6 +24,7 @@ import { QuickActions } from '../features/today/QuickActions';
 import { RecommendedRail } from '../features/meals/RecommendedRail';
 import { AddToPlanSheet } from '../features/meals/AddToPlanSheet';
 import { nextSlot } from '../services/recommend';
+import { recipeTitle } from '../services/recipeMeta';
 import { PhotoLogSheet } from '../features/log/PhotoLogSheet';
 import { StepsSheet } from '../features/activity/StepsSheet';
 import { BurnSheet } from '../features/activity/BurnSheet';
@@ -92,41 +92,48 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
 
   return (
     <>
-      <PageHeader
-        eyebrow={
-          <div className="mb-2 flex items-center gap-2" data-day-nav>
-            <div className="inline-flex h-10 items-center rounded-full bg-surface p-1 shadow-card ring-1 ring-line/60">
-              <button type="button" aria-label="Día anterior" className="press flex h-8 w-8 items-center justify-center rounded-full text-ink2 hover:bg-surface2" onClick={() => goDay(addDays(date, -1))}>
-                <ChevronLeft size={18} />
-              </button>
-              <span aria-live="polite" className="min-w-[96px] px-1.5 text-center text-[14px] font-semibold text-ink" data-day-label>
-                {isToday ? 'Hoy' : date === addDays(today, -1) ? 'Ayer' : date === addDays(today, 1) ? 'Mañana' : formatWeekdayShort(date).replace(/^./, (c) => c.toUpperCase())}
-                <span className="font-medium text-ink3"> · {formatShort(date)}</span>
-              </span>
-              <button type="button" aria-label="Día siguiente" className="press flex h-8 w-8 items-center justify-center rounded-full text-ink2 hover:bg-surface2" onClick={() => goDay(addDays(date, 1))}>
-                <ChevronRight size={18} />
-              </button>
-            </div>
-            {!isToday && (
-              <button type="button" className="press h-10 rounded-full bg-accentSoft px-3.5 text-[13px] font-semibold text-accent-deep" onClick={() => goDay(today)}>
-                Volver a hoy
-              </button>
-            )}
+      <header className="island page-island" data-page-island data-today-head>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1.5" data-day-nav>
+            <button type="button" aria-label="Día anterior" className="btn-orb press flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink" onClick={() => goDay(addDays(date, -1))}>
+              <ChevronLeft size={19} />
+            </button>
+            <span aria-live="polite" className="min-w-[92px] px-1 text-center text-[15px] font-bold leading-tight text-ink" data-day-label>
+              {isToday ? 'Hoy' : date === addDays(today, -1) ? 'Ayer' : date === addDays(today, 1) ? 'Mañana' : formatWeekdayShort(date)}
+              <span className="block text-[12px] font-medium text-ink3"> {formatShort(date)}</span>
+            </span>
+            <button type="button" aria-label="Día siguiente" className="btn-orb press flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink" onClick={() => goDay(addDays(date, 1))}>
+              <ChevronRight size={19} />
+            </button>
           </div>
-        }
-        title={isToday ? `${greeting()}${data.profile.name ? ',' : ''}` : 'Resumen del'}
-        accent={isToday ? data.profile.name || undefined : 'día'}
-        actions={
-          <>
-            <IconButton label="Mi despensa: qué puedo cocinar" variant="secondary" onClick={() => navigate('recetas', { despensa: '1' })} data-open-pantry>
-              <Refrigerator size={20} />
-            </IconButton>
-            <IconButton label="Crear un plato" variant="primary" onClick={() => setCreatingDish(defaultSlot)} data-create-dish-today>
-              <Plus size={22} />
-            </IconButton>
-          </>
-        }
-      />
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button type="button" aria-label="Mi despensa: qué puedo cocinar" className="btn-orb press flex h-10 w-10 items-center justify-center rounded-full text-ink" onClick={() => navigate('recetas', { despensa: '1' })} data-open-pantry>
+              <Refrigerator size={19} />
+            </button>
+            <button type="button" aria-label="Crear un plato" className="press flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accentInk shadow-[0_6px_16px_-6px_rgb(var(--accent)/0.7)]" onClick={() => setCreatingDish(defaultSlot)} data-create-dish-today>
+              <Plus size={21} />
+            </button>
+            <button type="button" aria-label="Perfil" className="btn-orb press flex h-10 w-10 items-center justify-center rounded-full text-[15px] font-bold text-ink" onClick={() => navigate('perfil')} data-open-profile>
+              {(data.profile.name || 'B').trim().charAt(0).toUpperCase()}
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-4 flex items-end justify-between gap-3">
+          <h1 className="min-w-0 text-balance text-[28px] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[32px]">
+            {isToday ? <>{greeting()}{data.profile.name ? ',' : ''}{data.profile.name && <> <span className="serif-accent">{data.profile.name}</span></>}</> : <>Resumen del <span className="serif-accent">día</span></>}
+          </h1>
+          {!isToday && (
+            <button type="button" className="press h-9 shrink-0 rounded-full bg-[rgb(var(--pick))] px-3.5 text-[13px] font-semibold text-white" onClick={() => goDay(today)}>
+              Volver a hoy
+            </button>
+          )}
+        </div>
+
+        <WeekStrip date={date} today={today} meals={weekMeals} slotsCount={slots.length} onPick={goDay} />
+      </header>
+
+      {date >= today && <NextMealBand data={data} date={date} slot={recSlot} meals={meals} onOpen={setRecipeMeal} />}
 
       <DemoBanner />
 
@@ -328,5 +335,64 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
       <StepsSheet open={stepsOpen} onClose={() => setStepsOpen(false)} date={date} />
       <BurnSheet open={burnOpen} onClose={() => setBurnOpen(false)} date={date} />
     </>
+  );
+}
+
+const WEEK_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+/** Semana como un horario: el día elegido lleva la etiqueta roja y su número en relieve. */
+function WeekStrip({ date, today, meals, slotsCount, onPick }: { date: ISODate; today: ISODate; meals: PlannedMeal[]; slotsCount: number; onPick: (d: ISODate) => void }) {
+  const days = weekDates(startOfWeek(date));
+  return (
+    <div className="mt-5 grid grid-cols-7 gap-1" role="group" aria-label="Días de la semana" data-week-strip>
+      {days.map((d, i) => {
+        const on = d === date;
+        const done = meals.filter((m) => m.date === d && m.status === 'hecha').length;
+        const full = slotsCount > 0 && done >= slotsCount;
+        return (
+          <button
+            key={d}
+            type="button"
+            onClick={() => onPick(d)}
+            aria-pressed={on}
+            aria-label={`${WEEK_LABELS[i]} ${fromISO(d).getDate()}${d === today ? ' (hoy)' : ''}`}
+            className="press flex flex-col items-center gap-1.5 rounded-[16px] py-1"
+            data-week-day={d}
+          >
+            <span className={cx('rounded-full px-2 py-[3px] text-[11px] font-bold uppercase tracking-[0.06em]', on ? 'bg-[rgb(var(--pick))] text-white' : d === today ? 'text-[rgb(var(--pick))]' : 'text-ink3')}>
+              {WEEK_LABELS[i]}
+            </span>
+            <span className={cx('tabular flex h-10 w-10 items-center justify-center rounded-[13px] text-[17px] font-bold', on ? 'tile-raised text-ink' : 'text-ink2')}>
+              {fromISO(d).getDate()}
+            </span>
+            <span className={cx('h-1 w-1 rounded-full', full ? 'bg-accent' : done ? 'bg-ink3/50' : 'bg-transparent')} aria-hidden="true" />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Franja negra «Próxima comida»: plato en etiqueta amarilla y hora y kcal en etiquetas oscuras. */
+function NextMealBand({ data, date, slot, meals, onOpen }: { data: AppData; date: ISODate; slot: MealSlot; meals: PlannedMeal[]; onOpen: (m: PlannedMeal) => void }) {
+  const meal = meals.find((m) => m.slot === slot);
+  const eaten = replacingLog(data, date, slot);
+  if (!meal || eaten || meal.status !== 'pendiente') return null;
+  const recipe = getRecipe(data, meal.recipeId);
+  const name = meal.free ? 'Comida libre' : recipe ? recipeTitle(recipe) : meal.customName ?? 'Plato sin receta';
+  const kcal = meal.free ? null : plannedMealNutrition(data, meal).macros?.kcal;
+  const time = data.profile.schedule[slot] ?? SLOT_META[slot].time;
+  return (
+    <section className="mb-6 px-1" aria-label="Próxima comida" data-next-meal>
+      <h2 className="text-[20px] font-bold tracking-[-0.01em] text-ink">Próxima comida</h2>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => !meal.free && recipe && onOpen(meal)} className="press inline-flex max-w-full items-center gap-2 rounded-full bg-[rgb(var(--spot))] py-2 pl-3 pr-4 text-[15px] font-bold text-[#141414]" data-next-meal-dish>
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: SLOT_COLOR[slot] }} aria-hidden="true" />
+          <span className="truncate">{name}</span>
+        </button>
+        <span className="tabular rounded-full bg-surface2 px-3.5 py-2 text-[14px] font-semibold text-ink">{SLOT_META[slot].label} · {time}</span>
+        {kcal != null && <span className="tabular rounded-full bg-surface2 px-3.5 py-2 text-[14px] font-semibold text-ink">{n0(kcal)} kcal</span>}
+      </div>
+    </section>
   );
 }

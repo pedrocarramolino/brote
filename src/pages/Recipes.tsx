@@ -297,7 +297,7 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
           <RailHeader id="mis-platos" title="Mis platos" subtitle={mine.length ? 'Tus recetas, con sus calorías calculadas' : 'Crea tus recetas con sus ingredientes y cantidades'} action={mine.length > 0 ? { label: `Ver ${mine.length}`, onClick: () => set('mine', true) } : undefined} />
           <ul className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" data-no-swipe>
             <li className="w-[150px] shrink-0">
-              <button type="button" onClick={() => setEditor({ recipe: null })} className="press flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-[18px] border-2 border-dashed border-accent/40 bg-accentSoft/40 text-accent-deep">
+              <button type="button" onClick={() => setEditor({ recipe: null })} className="press flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-[18px] border-2 border-dashed border-ink/25 bg-ink/[0.06] text-ink">
                 <Plus size={24} />
                 <span className="text-[14px] font-semibold">Crear mi plato</span>
               </button>

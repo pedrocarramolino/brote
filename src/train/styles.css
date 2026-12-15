@@ -3767,7 +3767,7 @@ body.sheet-open {
 
 /* --- Integración en Brote --- */
 .dx-root { max-width: 640px; margin: 0 auto; }
-.dx .dx-subnav { margin: 0 0 10px; }
+.dx .dx-subnav { margin-bottom: 18px; }
 .dx .dx-subnav .eyebrow { margin-bottom: 8px; }
 .dx .dx-subnav-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 2px; }
 .dx .dx-subnav-row::-webkit-scrollbar { display: none; }
