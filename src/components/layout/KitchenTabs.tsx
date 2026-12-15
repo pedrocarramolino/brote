@@ -1,5 +1,6 @@
 import { navigate, type Route } from '../../lib/router';
 import { cx } from '../ui/primitives';
+import { MiniTabs } from './CompactBar';
 
 const TABS: { route: Route; label: string }[] = [
   { route: 'recetas', label: 'Recetas' },
@@ -31,5 +32,20 @@ export function KitchenTabs({ active }: { active: Route }) {
         </a>
       ))}
     </nav>
+  );
+}
+
+/** Las mismas subsecciones en pequeño, para la barra compacta al bajar. */
+export function KitchenMiniTabs({ active }: { active: Route }) {
+  return (
+    <MiniTabs
+      label="Secciones de Cocina"
+      value={active}
+      items={[{ value: 'recetas', label: 'Recetas' }, { value: 'plan', label: 'Menú' }, { value: 'compra', label: 'Compra' }]}
+      onChange={(r) => {
+        navigate(r);
+        window.scrollTo({ top: 0 });
+      }}
+    />
   );
 }

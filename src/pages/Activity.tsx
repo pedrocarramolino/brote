@@ -59,6 +59,7 @@ export function ActivityPage({ weekParam }: { weekParam: string | null }) {
         title="Actividad física"
         subtitle={data.profile.training ? `Plan basado en tu preferencia: ${PREF_LABEL[data.profile.training]}` : 'Organiza tu actividad semanal'}
         actions={<IconButton label="Registrar sesión" variant="primary" onClick={() => setSession({ date: today, entry: null })}><Plus size={22} /></IconButton>}
+        drip={{ label: 'Anotar actividad de hoy', icon: <Plus size={14} className="shrink-0" aria-hidden="true" />, onClick: () => setSession({ date: today, entry: null }) }}
       />
 
       <div className="mb-5 flex items-center justify-between gap-2">

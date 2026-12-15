@@ -2,7 +2,7 @@ import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Apple, ChefHat, ChevronRight, Clock, Coffee, Cookie, Heart, History, IceCreamCone, LayoutGrid, Moon, Plus, Refrigerator, Sandwich, Search, Shuffle, SlidersHorizontal, Soup, Sparkles, X, type LucideIcon } from 'lucide-react';
 import type { Cuisine, Difficulty, MainIngredient, Recipe, RecipeCategory } from '../types';
-import { KitchenTabs } from '../components/layout/KitchenTabs';
+import { KitchenMiniTabs, KitchenTabs } from '../components/layout/KitchenTabs';
 import { PageHeader } from '../components/layout/AppShell';
 import { Button, Card, Chip, EmptyState, IconButton, Segmented, Toggle, cx } from '../components/ui/primitives';
 import { Sheet } from '../components/ui/Sheet';
@@ -26,7 +26,7 @@ import { userDishes } from '../services/dishes';
 import { navigate as go } from '../lib/router';
 import { todayISO } from '../lib/dates';
 import { slotsOrdered, SLOT_META } from '../services/catalog';
-import { kindOf, nextSlot } from '../services/recommend';
+import { kindOf, nextSlot, recommend } from '../services/recommend';
 import { MEAL_KIND_LABEL } from '../data/recipeLibrary/mealKind';
 import { RecommendedRail } from '../features/meals/RecommendedRail';
 import { RecipeCreatorSheet } from '../features/creator/RecipeCreatorSheet';
@@ -178,6 +178,8 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
   const browsing = !q.trim() && !cat && !moment && countActive(filters) === 0;
   useEffect(() => setShown(30), [q, cat, moment, filters, sort]);
   const nowSlot = useMemo(() => nextSlot(data, todayISO()), [data]);
+  // la recomendada para ahora «gotea» de la barra compacta al bajar
+  const topRec = useMemo(() => recommend(data, todayISO(), nowSlot, 1)[0], [data, nowSlot]);
   const canCreateFromQuery = q.trim().length >= 2 && !filters.mine;
 
   const active = countActive(filters);
@@ -189,6 +191,8 @@ export function RecipesPage({ params }: { params?: URLSearchParams }) {
       <PageHeader
         kicker="Recetas y platos"
         title="Cocina"
+        compact={<KitchenMiniTabs active="recetas" />}
+        drip={topRec ? { label: recipeTitle(topRec.recipe), meta: `${n0(topRec.macros.kcal)} kcal`, color: 'rgb(var(--accent))', onClick: () => setOpen(topRec.recipe) } : null}
         subtitle={`${library.length} recetas${mine.length ? ` · ${mine.length} ${mine.length === 1 ? 'plato tuyo' : 'platos tuyos'}` : ''}`}
         actions={
           <>

@@ -1,4 +1,5 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useRef, type RefObject } from 'react';
+import { useCompactBar } from '../../hooks/useCompactBar';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ISODate } from '../../types';
@@ -10,8 +11,7 @@ const LETTERS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 /**
  * Cabecera compacta de Hoy al hacer scroll (como el horario del vídeo de referencia):
  * cuando la cabecera grande se va, baja una isla con el día y la semana en pequeño, y de ella
- * «gotea» la próxima comida con un rebote elástico. El progreso (--p) se calcula en un solo
- * listener pasivo con requestAnimationFrame y solo mueve transform y opacity.
+ * «gotea» la próxima comida con un rebote elástico (ver useCompactBar).
  */
 export function CompactDayBar({ headRef, date, today, label, onPick, next }: {
   headRef: RefObject<HTMLElement | null>;
@@ -23,50 +23,16 @@ export function CompactDayBar({ headRef, date, today, label, onPick, next }: {
 }) {
   const barRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const bar = barRef.current;
-    const head = headRef.current;
-    if (!bar || !head) return;
-    let raf = 0;
-    let on = false;
-    let drip = false;
-    let visible = false;
-    const update = () => {
-      raf = 0;
-      const h = head.offsetHeight;
-      const y = window.scrollY;
-      const p = Math.min(1, Math.max(0, (y - (h - 150)) / 90));
-      bar.style.setProperty('--p', p.toFixed(3));
-      head.style.setProperty('--q', Math.min(1, Math.max(0, y / Math.max(1, h - 60))).toFixed(3));
-      if (p > 0 !== visible) {
-        visible = p > 0;
-        bar.style.visibility = visible ? 'visible' : 'hidden';
-      }
-      if (p > 0.6 !== on) {
-        on = p > 0.6;
-        bar.dataset.on = on ? '1' : '';
-      }
-      // la gota sale cuando «Próxima comida» (justo debajo de la cabecera) ya se ha ido
+  // la gota sale cuando «Próxima comida» (justo debajo de la cabecera) ya se ha ido
+  useCompactBar(headRef, barRef, {
+    lead: 150,
+    range: 90,
+    extra: (y, h, on, bar, head) => {
       const band = head.nextElementSibling?.hasAttribute('data-next-meal') ? (head.nextElementSibling as HTMLElement).offsetHeight : 0;
       const d = on && y > h + band - 70;
-      if (d !== drip) {
-        drip = d;
-        bar.dataset.drip = d ? '1' : '';
-      }
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (raf) cancelAnimationFrame(raf);
-      head.style.removeProperty('--q');
-    };
-  }, [headRef]);
+      if ((bar.dataset.drip === '1') !== d) bar.dataset.drip = d ? '1' : '';
+    },
+  });
 
   const days = weekDates(startOfWeek(date));
 

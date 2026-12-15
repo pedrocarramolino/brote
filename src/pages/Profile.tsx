@@ -1,6 +1,6 @@
 import { forgetTrainUsed, trainUsed } from '../train/usage';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Activity, ChevronRight, ClipboardCopy, Cloud, Database, Download, FlaskConical, Plus, RefreshCw, Refrigerator, Trash2 } from 'lucide-react';
+import { Activity, ChevronRight, ClipboardCopy, Cloud, Database, Download, FlaskConical, Plus, RefreshCw, Refrigerator, Target, Trash2 } from 'lucide-react';
 import type { Allergen, BurnGoal, Habit, MealSlot, UserProfile } from '../types';
 import { PageHeader } from '../components/layout/AppShell';
 import { Badge, Button, Card, Chip, IconButton, Segmented, SelectField, Stepper, TextField, Toggle, cx } from '../components/ui/primitives';
@@ -96,7 +96,22 @@ export function ProfilePage({ section }: { section: string | null }) {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader kicker="Ajustes" title="Perfil" subtitle="Preferencias, objetivos y ajustes" />
+      <PageHeader
+        kicker="Ajustes"
+        title="Perfil"
+        subtitle="Preferencias, objetivos y ajustes"
+        compact={
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accentSoft text-[14px] font-bold text-accent-deep">{(p.name || '?').charAt(0).toUpperCase()}</span>
+            <span className="min-w-0 truncate text-[17px] font-bold tracking-[-0.01em]">{p.name || 'Perfil'}</span>
+          </button>
+        }
+        drip={{
+          label: goal ? goal.label : 'Elige tu objetivo',
+          icon: <Target size={14} className="shrink-0" aria-hidden="true" />,
+          onClick: () => document.getElementById('objetivo')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+        }}
+      />
 
       <Card className="flex items-center gap-4 p-5">
         <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-accentSoft text-[26px] font-bold text-accent-deep">{(p.name || '?').charAt(0).toUpperCase()}</span>

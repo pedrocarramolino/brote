@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, ClipboardCopy, Info, Plus, RotateCcw, ShoppingBasket, Trash2 } from 'lucide-react';
 import type { ShopCategory } from '../types';
-import { KitchenTabs } from '../components/layout/KitchenTabs';
+import { KitchenMiniTabs, KitchenTabs } from '../components/layout/KitchenTabs';
 import { PageHeader } from '../components/layout/AppShell';
 import { Badge, Button, Card, EmptyState, IconButton, ProgressBar, SelectField, TextField, Toggle, cx } from '../components/ui/primitives';
 import { Sheet } from '../components/ui/Sheet';
@@ -89,6 +89,7 @@ export function ShoppingPage({ weekParam }: { weekParam: string | null }) {
   return (
     <>
       <PageHeader
+        compact={<KitchenMiniTabs active="compra" />}
         eyebrow={
           <button type="button" onClick={() => navigate('plan')} className="-ml-1 inline-flex items-center gap-0.5 text-accent hover:underline" data-back-plan>
             <ChevronLeft size={16} /> Menú semanal

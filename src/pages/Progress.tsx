@@ -3,6 +3,7 @@ import { useMediaQuery } from '../hooks/useMediaQuery';
 import { Footprints, Info, List, ListChecks, Plus, Ruler, Scale, Timer, Utensils } from 'lucide-react';
 import type { MeasurementEntry, WeightEntry } from '../types';
 import { PageHeader } from '../components/layout/AppShell';
+import { MiniTabs } from '../components/layout/CompactBar';
 import { Button, Card, DemoBadge, EmptyState, Segmented, cx } from '../components/ui/primitives';
 import { useData } from '../store/AppStore';
 import { addDays, formatDate, formatShort, formatWeekdayNarrow, rangeDays, startOfWeek, todayISO } from '../lib/dates';
@@ -131,7 +132,18 @@ export function ProgressPage() {
 
   return (
     <>
-      <PageHeader kicker="Tu evolución" title="Progreso" subtitle="Peso, alimentación y hábitos" />
+      <PageHeader
+        kicker="Tu evolución"
+        title="Progreso"
+        subtitle="Peso, alimentación y hábitos"
+        compact={<MiniTabs label="Periodo" value={period} onChange={setPeriod} items={PERIODS} />}
+        drip={{
+          label: lastW ? `${n1(lastW.kg)} kg` : 'Registrar peso',
+          meta: lastW && wChange !== null ? `${wChange > 0 ? '+' : wChange < 0 ? '−' : ''}${n1(Math.abs(wChange))} kg` : undefined,
+          icon: <Scale size={14} className="shrink-0" aria-hidden="true" />,
+          onClick: () => setWeightSheet({ entry: null }),
+        }}
+      />
 
       <Segmented className="mb-5 max-w-md" label="Periodo" value={period} onChange={setPeriod} options={PERIODS} />
 

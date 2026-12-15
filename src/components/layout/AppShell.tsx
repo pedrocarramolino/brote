@@ -5,6 +5,7 @@ import { useSwipeTabs } from '../../hooks/useSwipeTabs';
 import { cx } from '../ui/primitives';
 import { useStore } from '../../store/AppStore';
 import { Logo } from './Logo';
+import { CompactBar, type CompactDrip } from './CompactBar';
 
 const PRIMARY: { route: Route; label: string; icon: LucideIcon }[] = [
   { route: 'hoy', label: 'Inicio', icon: House },
@@ -147,10 +148,11 @@ function SideLink({ route, label, icon: Icon, active }: { route: Route; label: s
   );
 }
 
-export function PageHeader({ title, accent, subtitle, actions, eyebrow, kicker, children }: { title: string; accent?: string; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode; kicker?: ReactNode; children?: ReactNode }) {
+export function PageHeader({ title, accent, subtitle, actions, eyebrow, kicker, children, compact, drip }: { title: string; accent?: string; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode; kicker?: ReactNode; children?: ReactNode; /** controles de la barra compacta al bajar */ compact?: ReactNode; /** dato que «gotea» de la barra compacta */ drip?: CompactDrip | null }) {
+  const headRef = useRef<HTMLElement>(null);
   return (
-    <header className="island page-island" data-page-island>
-      <div className="flex items-end justify-between gap-3 pt-1">
+    <header ref={headRef} className="island page-island" data-page-island>
+      <div className="head-fade flex items-end justify-between gap-3 pt-1">
       <div className="min-w-0">
         {eyebrow && <div className="mb-1 text-[14px] font-semibold text-ink3">{eyebrow}</div>}
         {kicker && <p className="eyebrow mb-1.5">{kicker}</p>}
@@ -160,6 +162,7 @@ export function PageHeader({ title, accent, subtitle, actions, eyebrow, kicker, 
       {actions && <div className="flex shrink-0 items-center gap-1.5">{actions}</div>}
       </div>
       {children && <div className="mt-4">{children}</div>}
+      <CompactBar headRef={headRef} title={accent ? `${title} ${accent}` : title} drip={drip}>{compact}</CompactBar>
     </header>
   );
 }

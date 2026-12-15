@@ -1,13 +1,15 @@
-import { useEffect } from 'react';
-import { Dumbbell } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { CompactBar, MiniTabs, type CompactDrip } from '../../components/layout/CompactBar';
+import { Dumbbell, Play } from 'lucide-react';
 import type { Settings } from '../db/types';
 import { ConfirmProvider, cx } from '../ui/kit';
 import { SettingsProvider, ToastProvider } from './context';
 import { hrefOf, navigate, useRoute } from './router';
 import { useQuery, useTick } from './hooks';
-import { getActiveWorkout } from '../db/repo';
+import { getActiveWorkout, listPlan } from '../db/repo';
+import { useRoutines, useStartWorkout, useWorkouts } from '../screens/shared';
 import { workoutDurationMs } from '../domain/metrics';
-import { fmtDuration } from '../lib/dates';
+import { fmtDuration, relativeDay, today } from '../lib/dates';
 import { Home } from '../screens/Home';
 import { Train } from '../screens/Train';
 import { WorkoutScreen } from '../screens/Workout';
@@ -151,6 +153,18 @@ function Shell() {
   const { segments, path } = useRoute();
   const tab = tabFor(segments[0]);
   const fullscreen = isFullscreen(segments);
+  const navRef = useRef<HTMLElement>(null);
+  // lo que «gotea» de la barra compacta: la próxima rutina planificada (o entrenar libre)
+  const plan = useQuery(listPlan, ['plan']) ?? [];
+  const routines = useRoutines() ?? [];
+  const workouts = useWorkouts() ?? [];
+  const start = useStartWorkout();
+  const t0 = today();
+  const nextPlan = plan.find((p) => p.kind === 'routine' && p.date >= t0 && !workouts.some((w) => w.date === p.date && w.routineId === p.routineId));
+  const nextRoutine = nextPlan ? routines.find((r) => r.id === nextPlan.routineId) : undefined;
+  const drip: CompactDrip = nextRoutine && nextPlan
+    ? { label: nextRoutine.name, meta: nextPlan.date === t0 ? 'hoy' : relativeDay(nextPlan.date), icon: <Play size={13} className="shrink-0" fill="currentColor" aria-hidden="true" />, onClick: () => (nextPlan.date === t0 ? start(nextPlan.routineId, nextPlan.id) : navigate('/train')) }
+    : { label: 'Entrenamiento libre', icon: <Play size={13} className="shrink-0" fill="currentColor" aria-hidden="true" />, onClick: () => start(null, null) };
   // Brote oculta su barra de pestañas mientras se entrena
   useEffect(() => {
     const root = document.documentElement;
@@ -163,7 +177,7 @@ function Shell() {
   return (
     <div className={cx('dx-shell', fullscreen && 'is-fullscreen')}>
       {!fullscreen && (
-        <nav className="dx-subnav island page-island" aria-label="Secciones de Entreno" data-train-nav>
+        <nav ref={navRef} className="dx-subnav island page-island" aria-label="Secciones de Entreno" data-train-nav>
           <p className="eyebrow">Entreno</p>
           <div className="dx-subnav-row">
             {TABS.map((t) => (
@@ -185,6 +199,9 @@ function Shell() {
               Actividad
             </a>
           </div>
+          <CompactBar headRef={navRef} drip={drip}>
+            <MiniTabs label="Secciones de Entreno" value={tab} onChange={(id) => navigate(TABS.find((t) => t.id === id)!.path)} items={TABS.map((t) => ({ value: t.id as string, label: t.label }))} />
+          </CompactBar>
         </nav>
       )}
       <div className="main no-tabs">

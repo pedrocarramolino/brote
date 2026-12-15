@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeftRight, BookOpen, CheckCheck, ChevronLeft, ChevronRight, Clock, Info, Lock, Plus, RefreshCw, Refrigerator, ShoppingBasket, Shuffle } from 'lucide-react';
 import type { PlannedMeal, Recipe } from '../types';
-import { KitchenTabs } from '../components/layout/KitchenTabs';
+import { KitchenMiniTabs, KitchenTabs } from '../components/layout/KitchenTabs';
 import { PageHeader } from '../components/layout/AppShell';
 import { Button, Card, EmptyState, IconButton, ProgressBar, SectionTitle, cx } from '../components/ui/primitives';
 import { useData, useStore, useWeek } from '../store/AppStore';
@@ -67,6 +67,7 @@ export function PlanPage({ dateParam }: { dateParam: string | null }) {
   return (
     <>
       <PageHeader
+        compact={<KitchenMiniTabs active="plan" />}
         kicker="Cocina · planificador"
         title="Menú semanal"
         subtitle="Tu menú semanal, recetas y sustituciones"
