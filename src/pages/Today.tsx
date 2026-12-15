@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Activity, ChevronLeft, ChevronRight, Flame, Footprints, Plus, Refrigerator, Scale } from 'lucide-react';
 import type { AppData, FoodLogEntry, ISODate, MealSlot, PlannedMeal, Recipe } from '../types';
 import { Card, ProgressBar, SectionTitle, cx } from '../components/ui/primitives';
@@ -14,6 +14,7 @@ import { getRecipe, SLOT_META, slotsOrdered } from '../services/catalog';
 import { dayTotals, plannedMealNutrition, replacingLog } from '../services/nutrition';
 import { NutritionSummary } from '../features/today/NutritionSummary';
 import { MealTimeline, SLOT_COLOR } from '../features/today/MealTimeline';
+import { CompactDayBar } from '../features/today/CompactDayBar';
 import { HabitsCard } from '../features/today/HabitsCard';
 import { RecipeSheet } from '../features/meals/RecipeSheet';
 import { SwapSheet } from '../features/meals/SwapSheet';
@@ -90,9 +91,22 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
   const sessionsToday = data.sessions.filter((s) => s.date === date);
   const lastWeight = [...data.weights].filter((w) => w.date <= date).sort((a, b) => b.date.localeCompare(a.date))[0];
 
+  const headRef = useRef<HTMLElement>(null);
+  const dayLabel = isToday ? 'Hoy' : date === addDays(today, -1) ? 'Ayer' : date === addDays(today, 1) ? 'Mañana' : `${formatWeekdayShort(date)} ${fromISO(date).getDate()}`;
+  const nextMeal = date >= today ? meals.find((m) => m.slot === recSlot) : undefined;
+  const nextRecipe = nextMeal && !nextMeal.free ? getRecipe(data, nextMeal.recipeId) : undefined;
+  const nextInfo = nextMeal && nextMeal.status === 'pendiente' && !replacingLog(data, date, recSlot)
+    ? {
+        name: nextMeal.free ? 'Comida libre' : nextRecipe ? recipeTitle(nextRecipe) : nextMeal.customName ?? 'Plato sin receta',
+        time: data.profile.schedule[recSlot] ?? SLOT_META[recSlot].time,
+        color: SLOT_COLOR[recSlot],
+        onOpen: () => (nextRecipe ? setRecipeMeal(nextMeal) : window.scrollTo({ top: 0, behavior: 'smooth' })),
+      }
+    : null;
+
   return (
     <>
-      <header className="island page-island" data-page-island data-today-head>
+      <header ref={headRef} className="island page-island" data-page-island data-today-head>
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1.5" data-day-nav>
             <button type="button" aria-label="Día anterior" className="btn-orb press flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink" onClick={() => goDay(addDays(date, -1))}>
@@ -119,7 +133,7 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
           </div>
         </div>
 
-        <div className="mt-4 flex items-end justify-between gap-3">
+        <div className="head-fade mt-4 flex items-end justify-between gap-3">
           <h1 className="min-w-0 text-balance text-[28px] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[32px]">
             {isToday ? <>{greeting()}{data.profile.name ? ',' : ''}{data.profile.name && <> <span className="serif-accent">{data.profile.name}</span></>}</> : <>Resumen del <span className="serif-accent">día</span></>}
           </h1>
@@ -132,6 +146,8 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
 
         <WeekStrip date={date} today={today} meals={weekMeals} slotsCount={slots.length} onPick={goDay} />
       </header>
+
+      <CompactDayBar headRef={headRef} date={date} today={today} label={dayLabel} onPick={goDay} next={nextInfo} />
 
       {date >= today && <NextMealBand data={data} date={date} slot={recSlot} meals={meals} onOpen={setRecipeMeal} />}
 
@@ -344,7 +360,7 @@ const WEEK_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 function WeekStrip({ date, today, meals, slotsCount, onPick }: { date: ISODate; today: ISODate; meals: PlannedMeal[]; slotsCount: number; onPick: (d: ISODate) => void }) {
   const days = weekDates(startOfWeek(date));
   return (
-    <div className="mt-5 grid grid-cols-7 gap-1" role="group" aria-label="Días de la semana" data-week-strip>
+    <div className="head-fade mt-5 grid grid-cols-7 gap-1" role="group" aria-label="Días de la semana" data-week-strip>
       {days.map((d, i) => {
         const on = d === date;
         const done = meals.filter((m) => m.date === d && m.status === 'hecha').length;

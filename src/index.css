@@ -151,6 +151,51 @@
   .page-island { margin: 0 0 24px; padding: 26px 30px; border-radius: 32px; }
 }
 
+/* Cabecera compacta de Hoy al hacer scroll (CompactDayBar): baja con --p (0→1) y de ella
+   «gotea» la próxima comida con rebote elástico. Solo transform y opacity. */
+.compact-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+  transform: translate3d(0, calc((1 - var(--p, 0)) * -110%), 0);
+  opacity: min(1, calc(var(--p, 0) * 1.6));
+  will-change: transform;
+  pointer-events: none;
+}
+.compact-bar[data-on='1'] { pointer-events: auto; }
+.compact-bar-island {
+  position: relative; z-index: 1;
+  background: rgb(var(--surface));
+  padding: calc(env(safe-area-inset-top) + 8px) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+  border-radius: 0 0 26px 26px;
+  box-shadow: 0 10px 30px -14px rgb(0 0 0 / 0.55);
+}
+.compact-drip {
+  position: absolute; top: calc(100% - 1px); left: max(22px, env(safe-area-inset-left));
+  background: rgb(var(--surface));
+  padding: 4px 6px 6px;
+  border-radius: 0 0 22px 22px;
+  transform-origin: 50% 0;
+  transform: translate3d(0, -14px, 0) scale(0.6, 0);
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
+}
+.compact-bar[data-drip='1'] .compact-drip { transform: none; transition-delay: .05s; }
+/* esquinas cóncavas entre la isla y la gota: parece que el líquido se estira */
+.compact-drip::before, .compact-drip::after {
+  content: ''; position: absolute; top: 0; width: 14px; height: 14px; pointer-events: none;
+}
+.compact-drip::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 13.5px, rgb(var(--surface)) 14px); }
+.compact-drip::after { left: 100%; background: radial-gradient(circle at 100% 100%, transparent 13.5px, rgb(var(--surface)) 14px); }
+/* la cabecera grande se desvanece y se aleja al bajar (--q la pone CompactDayBar) */
+.head-fade {
+  opacity: calc(1 - var(--q, 0) * 1.5);
+  transform: translate3d(0, calc(var(--q, 0) * 18px), 0) scale(calc(1 - var(--q, 0) * 0.06));
+  transform-origin: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .compact-bar { transform: none; }
+  .compact-drip { transition: none; }
+  .head-fade { transform: none; }
+}
+
 /* Botón redondo «en relieve» de las cabeceras (atrás, avatar…) */
 .btn-orb {
   background: rgb(var(--surface));
