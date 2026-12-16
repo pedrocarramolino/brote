@@ -54,7 +54,7 @@ export function MoreMenu({ items, label = 'Más opciones' }: { items: MenuItem[]
         <MoreHorizontal size={20} />
       </button>
       {open && (
-        <div role="menu" className="anim-pop-in absolute right-0 top-11 z-30 min-w-[220px] overflow-hidden rounded-[14px] bg-surface py-1 shadow-float ring-1 ring-line/70">
+        <div role="menu" className="anim-menu absolute right-0 top-11 z-30 min-w-[220px] overflow-hidden rounded-[14px] bg-surface py-1 shadow-float ring-1 ring-line/70">
           {items.map((it) => (
             <button
               key={it.label}

@@ -107,7 +107,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
                   aria-current={active ? 'page' : undefined}
                   className={cx(
                     'press flex h-[52px] flex-col items-center justify-center gap-[3px] rounded-[24px] text-[11px] font-semibold tracking-[-0.01em] transition-colors',
-                    active ? 'bg-surface text-ink' : 'text-ink3 hover:text-ink2',
+                    active ? 'bg-surface text-ink' : 'text-white/60 hover:text-white/80 contrast-more:text-white/90',
                   )}
                   onClick={(e) => {
                     e.preventDefault();

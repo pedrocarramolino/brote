@@ -226,3 +226,11 @@ Pautas seguidas (las webs de la Fundación Dieta Mediterránea, AESAN y SENC no 
 - La barra de pestañas es oscura (`rgb(22 22 24 / 0.86)`) con la pestaña activa en blanco.
 - Comprobación de contraste: script de Playwright que recorre todas las pantallas y hojas y avisa de textos con contraste < 2,6 (claro y oscuro); sin avisos.
 
+
+## Movimiento y accesibilidad «estilo Apple» (skill apple-design)
+- Guía instalada en `.agents/skills/apple-design` (enlace en `.claude/skills/apple-design`).
+- Hojas (`Sheet.tsx`): en móvil se arrastran desde el asa **o la cabecera**, siguen al dedo 1:1 (umbral de 8 px para no confundir un toque), se pueden agarrar a mitad de animación, resisten hacia arriba (rubber-band) y al soltar se proyecta el impulso (`project`, deceleración 0,998): un gesto rápido corto cierra y uno lento corto vuelve. El fondo se aclara en proporción. Cerrar con X, fondo o Escape también sale hacia abajo (por donde entró) y hereda la velocidad del dedo; si quien la abrió no la cierra, vuelve a su sitio. Con «Reducir movimiento» cierra al instante. Cierres que hace la página (al guardar, etc.) siguen siendo inmediatos.
+- Menús (`Menu.tsx`): nacen del botón que los abre (`.anim-menu`, origen arriba a la derecha).
+- `.press`: se hunde en 100 ms al pulsar y vuelve más despacio al soltar.
+- «Aumentar contraste» (`prefers-contrast: more`): islas con borde definido, texto secundario más oscuro y fondo de las hojas más opaco.
+- Barra de pestañas: las inactivas usan blanco al 60 % (antes gris oscuro sobre la barra negra, contraste insuficiente).

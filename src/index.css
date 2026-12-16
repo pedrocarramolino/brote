@@ -370,6 +370,7 @@ body {
 @keyframes sheet-pop { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes page-in-right { from { opacity: .4; transform: translate3d(36px,0,0); } to { opacity: 1; transform: none; } }
 @keyframes page-in-left { from { opacity: .4; transform: translate3d(-36px,0,0); } to { opacity: 1; transform: none; } }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px) scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
@@ -384,14 +385,27 @@ body {
 .anim-fade { animation: fade-in .2s ease backwards; }
 .anim-sheet { animation: sheet-up .36s cubic-bezier(.2,.9,.25,1) backwards; }
 .anim-pop-in { animation: sheet-pop .28s cubic-bezier(.2,.9,.25,1) backwards; }
+/* los menús nacen del botón que los abre (arriba a la derecha) */
+.anim-menu { animation: menu-in .2s cubic-bezier(.2,.9,.25,1) backwards; transform-origin: top right; }
 .anim-pop { animation: pop .38s cubic-bezier(.3,1.6,.5,1); }
 .anim-toast { animation: toast-in .25s cubic-bezier(.2,.9,.25,1) backwards; }
 .anim-shimmer { animation: shimmer 1.2s ease-in-out infinite; }
 
 }
 
-.press { transition: transform .12s ease, background-color .15s ease, opacity .15s ease; }
-.press:active { transform: scale(.97); }
+.press { transition: transform .2s cubic-bezier(.2,.9,.25,1), background-color .15s ease, opacity .15s ease; }
+/* la respuesta llega en cuanto se pulsa (más rápida al hundirse que al soltar) */
+.press:active { transform: scale(.97); transition-duration: .1s, .15s, .15s; transition-timing-function: ease-out; }
+
+/* «Aumentar contraste» (iOS/macOS): islas con borde definido y texto secundario más oscuro */
+@media (prefers-contrast: more) {
+  :root:root:root { --ink-3: var(--ink-2); --isl-ink-3: var(--isl-ink-2); }
+  .island, .bg-surface, [role='dialog'], .page-island, .compact-bar-island {
+    outline: 1.5px solid color-mix(in srgb, currentColor 55%, transparent);
+    outline-offset: -1.5px;
+  }
+  .bg-black\/35 { background: rgb(0 0 0 / .55); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
