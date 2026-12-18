@@ -234,3 +234,4 @@ Pautas seguidas (las webs de la Fundación Dieta Mediterránea, AESAN y SENC no 
 - `.press`: se hunde en 100 ms al pulsar y vuelve más despacio al soltar.
 - «Aumentar contraste» (`prefers-contrast: more`): islas con borde definido, texto secundario más oscuro y fondo de las hojas más opaco.
 - Barra de pestañas: las inactivas usan blanco al 60 % (antes gris oscuro sobre la barra negra, contraste insuficiente).
+- Viewport con `interactive-widget=resizes-content` (index.html): en Android el teclado encoge la página (las hojas con `dvh` quedan por encima del teclado, con sus botones visibles). Mientras se escribe en un campo de texto (pantallas táctiles) la barra de pestañas se oculta con `visibility`, y reaparece con 0,3 s de retraso para no robar el toque a un botón situado debajo de ella. iOS Safari ignora esta opción.

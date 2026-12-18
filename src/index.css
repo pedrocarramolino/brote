@@ -468,3 +468,11 @@ input[type='number'] { -moz-appearance: textfield; }
 
 /* Entrenamiento a pantalla completa (Entreno): sin barra de pestañas ni franja superior */
 :root[data-fullscreen] [data-tabbar] { display: none; }
+/* Con interactive-widget=resizes-content (index.html) el teclado de Android encoge la página y la barra
+   de pestañas subiría pegada encima: mientras se escribe en un campo de texto, se oculta. Reaparece con
+   un pequeño retraso: si no, al tocar un botón con el campo activo, el campo pierde el foco a mitad del
+   toque, la barra vuelve encima del botón y se queda con la pulsación. */
+[data-tabbar] { transition: visibility 0s linear .3s; }
+@media (pointer: coarse) {
+  :root:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit']), textarea, select, [contenteditable='true']):focus) [data-tabbar] { visibility: hidden; transition-delay: 0s; }
+}
