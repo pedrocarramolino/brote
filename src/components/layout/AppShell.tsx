@@ -6,6 +6,7 @@ import { cx } from '../ui/primitives';
 import { useStore } from '../../store/AppStore';
 import { Logo } from './Logo';
 import { CompactBar, type CompactDrip } from './CompactBar';
+import { TabBar } from './TabBar';
 
 const PRIMARY: { route: Route; label: string; icon: LucideIcon }[] = [
   { route: 'hoy', label: 'Inicio', icon: House },
@@ -97,31 +98,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
           pasa por debajo limpio al bajar (sin el degradado de iOS sobre el lienzo) */}
       <div ref={capRef} className="status-cap" aria-hidden="true" data-status-cap />
       <nav aria-label="Secciones principales" className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pl-[max(12px,env(safe-area-inset-left))] pr-[max(12px,env(safe-area-inset-right))] lg:hidden" data-tabbar>
-        <ul className="material-bar relative mx-auto flex max-w-md items-stretch gap-1 overflow-hidden rounded-[30px] p-1.5 shadow-float ring-1 ring-white/[0.08]">
-          {PRIMARY.map(({ route: r, label, icon: Icon }) => {
-            const active = tabFor(route) === r;
-            return (
-              <li key={r} className="flex-1">
-                <a
-                  href={`#/${r}`}
-                  aria-current={active ? 'page' : undefined}
-                  className={cx(
-                    'press flex h-[52px] flex-col items-center justify-center gap-[3px] rounded-[24px] text-[11px] font-semibold tracking-[-0.01em] transition-colors',
-                    active ? 'bg-surface text-ink' : 'text-white/60 hover:text-white/80 contrast-more:text-white/90',
-                  )}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate(r);
-                    window.scrollTo({ top: 0 });
-                  }}
-                >
-                  <Icon size={22} strokeWidth={active ? 2.3 : 1.9} />
-                  <span>{label}</span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+        <TabBar items={PRIMARY} active={tabFor(route)} />
       </nav>
     </div>
   );

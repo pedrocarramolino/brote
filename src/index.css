@@ -345,7 +345,7 @@ body {
  */
 .material-bar { isolation: isolate; }
 .material-bar::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
   background: rgb(22 22 24 / 0.86);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
@@ -468,6 +468,57 @@ input[type='number'] { -moz-appearance: textfield; }
 
 /* Entrenamiento a pantalla completa (Entreno): sin barra de pestañas ni franja superior */
 :root[data-fullscreen] [data-tabbar] { display: none; }
+
+/* ---------------- Barra de pestañas con «lente» (TabBar.tsx) ----------------
+   La píldora activa es un elemento propio que viaja de pestaña en pestaña; mientras viaja o se
+   arrastra (data-lens) crece y se vuelve una gota de cristal clara con borde iridiscente. */
+.tab-list { touch-action: pan-y; }
+.tab-lens {
+  position: absolute; top: 6px; left: 0; z-index: 0; pointer-events: none;
+  width: calc((100% - 12px - 16px) / 5); height: 52px; border-radius: 24px;
+  background: rgb(var(--surface));
+  transform-origin: 50% 50%;
+  will-change: transform;
+  transition: background-color .25s ease, box-shadow .25s ease;
+}
+.tab-lens[data-lens='1'] {
+  background: rgb(255 255 255 / 0.26);
+  box-shadow:
+    0 10px 26px -8px rgb(0 0 0 / 0.55),
+    inset 0 1px 0 rgb(255 255 255),
+    inset 1.5px 0 0 rgb(255 120 170 / 0.55),
+    inset -1.5px 0 0 rgb(110 170 255 / 0.55),
+    inset 0 -1.5px 0 rgb(255 214 110 / 0.45);
+}
+/* en oscuro la isla es casi del color de la barra: la píldora asentada se aclara para que se vea */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tab-lens:not([data-lens='1']) { background: rgb(255 255 255 / 0.14); }
+}
+:root[data-theme="dark"] .tab-lens:not([data-lens='1']) { background: rgb(255 255 255 / 0.14); }
+@media (prefers-reduced-transparency: reduce) {
+  .tab-lens[data-lens='1'] { background: rgb(var(--surface)); }
+}
+.tab-link { -webkit-touch-callout: none; transition: color .2s ease, transform .2s cubic-bezier(.2,.9,.25,1); }
+/* la pestaña de destino cambia de color cuando la lente llega, no antes */
+.tab-link[aria-current='page'] { transition-delay: .26s, 0s; }
+.tab-link[aria-current='page'] { color: rgb(var(--isl-ink)); }
+.tab-link[aria-current='page'] .tab-ico { color: rgb(var(--isl-accent, var(--accent))); }
+
+/* El icono que se activa hace su propio gesto (una vez, al activarse) */
+@keyframes ico-hop { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-4px) scale(1.08, .94); } 65% { transform: translateY(0) scale(.96, 1.05); } 100% { transform: none; } }
+@keyframes ico-wiggle { 0% { transform: rotate(0); } 25% { transform: rotate(-14deg) scale(1.08); } 55% { transform: rotate(9deg); } 80% { transform: rotate(-3deg); } 100% { transform: none; } }
+@keyframes ico-lift { 0% { transform: rotate(-35deg) scale(.85); } 60% { transform: rotate(8deg) scale(1.08); } 100% { transform: none; } }
+@keyframes ico-draw { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
+@keyframes ico-nod { 0% { transform: none; } 30% { transform: translateY(-2px) rotate(-6deg); } 60% { transform: translateY(1px) rotate(4deg); } 100% { transform: none; } }
+.tab-link[aria-current='page'] .tab-ico { transform-origin: 50% 60%; animation: .5s cubic-bezier(.3,1.4,.5,1) .06s both; }
+.tab-link[aria-current='page'] [data-tab-ico='hoy'] { animation-name: ico-hop; }
+.tab-link[aria-current='page'] [data-tab-ico='recetas'] { animation-name: ico-wiggle; animation-timing-function: ease-out; }
+.tab-link[aria-current='page'] [data-tab-ico='entreno'] { animation-name: ico-lift; }
+.tab-link[aria-current='page'] [data-tab-ico='perfil'] { animation-name: ico-nod; animation-timing-function: ease-out; }
+.tab-link[aria-current='page'] [data-tab-ico='progreso'] { animation: none; }
+.tab-link[aria-current='page'] [data-tab-ico='progreso'] path:last-child {
+  stroke-dasharray: 26; animation: ico-draw .55s cubic-bezier(.3,.7,.2,1) .1s both;
+}
 /* Con interactive-widget=resizes-content (index.html) el teclado de Android encoge la página y la barra
    de pestañas subiría pegada encima: mientras se escribe en un campo de texto, se oculta. Reaparece con
    un pequeño retraso: si no, al tocar un botón con el campo activo, el campo pierde el foco a mitad del

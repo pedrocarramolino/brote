@@ -235,3 +235,10 @@ Pautas seguidas (las webs de la Fundación Dieta Mediterránea, AESAN y SENC no 
 - «Aumentar contraste» (`prefers-contrast: more`): islas con borde definido, texto secundario más oscuro y fondo de las hojas más opaco.
 - Barra de pestañas: las inactivas usan blanco al 60 % (antes gris oscuro sobre la barra negra, contraste insuficiente).
 - Viewport con `interactive-widget=resizes-content` (index.html): en Android el teclado encoge la página (las hojas con `dvh` quedan por encima del teclado, con sus botones visibles). Mientras se escribe en un campo de texto (pantallas táctiles) la barra de pestañas se oculta con `visibility`, y reaparece con 0,3 s de retraso para no robar el toque a un botón situado debajo de ella. iOS Safari ignora esta opción.
+
+## Barra de pestañas con «lente» (TabBar.tsx)
+- La píldora activa es un elemento propio (`.tab-lens`) que viaja a la pestaña nueva con Web Animations (en el compositor, sale en el mismo toque, antes de pintar la página): crece hasta ×1,2 a mitad de camino, se vuelve una gota de cristal translúcida con borde iridiscente (`data-lens`) y se asienta con un leve aplastamiento. Se interrumpe desde donde esté.
+- Se puede agarrar la pestaña activa y arrastrarla por la barra (umbral 10 px, resistencia en los extremos); al soltar elige la pestaña hacia la que iba con la inercia del gesto.
+- Cada icono hace su gesto al activarse: Inicio salta, Cocina se balancea, Entreno levanta la pesa, Progreso dibuja su línea, Perfil asiente. El icono activo toma el color de la sección y la etiqueta cambia de color cuando llega la lente.
+- Oscuro: la píldora asentada es blanca al 14 % (la isla oscura no se distinguía de la barra). «Reducir movimiento»: sin viaje ni gestos.
+- Inspirado en un vídeo de referencia del usuario (solo el movimiento; iconos y estilo propios de Brote).
