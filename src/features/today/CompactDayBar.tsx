@@ -1,3 +1,4 @@
+import { Lens } from '../../components/ui/Lens';
 import { useRef, type RefObject } from 'react';
 import { useCompactBar } from '../../hooks/useCompactBar';
 import { createPortal } from 'react-dom';
@@ -47,7 +48,8 @@ export function CompactDayBar({ headRef, date, today, label, onPick, next }: {
           <button type="button" aria-label="Ver el día próximo" className="btn-orb press flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink" onClick={() => onPick(addDays(date, 1))}>
             <ChevronRight size={16} />
           </button>
-          <div className="ml-auto flex items-center gap-0.5" role="group" aria-label="Semana">
+          <div className="lens-group ml-auto flex items-center gap-0.5" role="group" aria-label="Semana">
+            <Lens value={String(days.indexOf(date))} className="rounded-[10px] bg-[rgb(var(--pick))]" />
             {days.map((d, i) => {
               const sel = d === date;
               return (
@@ -57,13 +59,14 @@ export function CompactDayBar({ headRef, date, today, label, onPick, next }: {
                   onClick={() => onPick(d)}
                   aria-label={`${LETTERS[i]} ${fromISO(d).getDate()}`}
                   aria-pressed={sel}
+                  data-lens-item={String(i)}
                   className={cx(
                     'tabular flex h-8 w-[26px] flex-col items-center justify-center rounded-[10px] text-[12px] font-bold leading-none',
-                    sel ? 'bg-[rgb(var(--pick))] text-white' : d === today ? 'text-[rgb(var(--pick))]' : 'text-ink2',
+                    sel ? 'text-white' : d === today ? 'text-[rgb(var(--pick))]' : 'text-ink2',
                   )}
                 >
-                  <span className="text-[8px] uppercase opacity-80">{LETTERS[i]}</span>
-                  <span className="mt-0.5">{fromISO(d).getDate()}</span>
+                  <span className="lens-label text-[8px] uppercase opacity-80">{LETTERS[i]}</span>
+                  <span className="lens-label mt-0.5">{fromISO(d).getDate()}</span>
                 </button>
               );
             })}

@@ -7,6 +7,7 @@ import { useStore } from '../../store/AppStore';
 import { Logo } from './Logo';
 import { CompactBar, type CompactDrip } from './CompactBar';
 import { TabBar } from './TabBar';
+import { startTapMotion } from '../../lib/tapMotion';
 
 const PRIMARY: { route: Route; label: string; icon: LucideIcon }[] = [
   { route: 'hoy', label: 'Inicio', icon: House },
@@ -30,6 +31,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
   const mainRef = useRef<HTMLElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   useSwipeTabs(mainRef, pageRef, route);
+  useEffect(() => startTapMotion(), []);
   // color propio de la sección (ver index.css: [data-mode])
   useEffect(() => {
     document.documentElement.dataset.mode = tabFor(route);

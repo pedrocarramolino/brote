@@ -55,7 +55,7 @@ export function TabBar({ items, active }: { items: TabItem[]; active: Route }) {
     const dist = Math.abs(to - from.x);
     // cuanto más lejos viaja, más crece y más tarda (dentro de unos límites)
     const grow = Math.min(1.22, 1.1 + dist / 900);
-    const ms = Math.min(620, 380 + dist * 0.6);
+    const ms = Math.min(360, 240 + dist * 0.4);
     const mid = from.x + (to - from.x) * 0.55;
     lens.dataset.lens = '1';
     anim.current = lens.animate(
@@ -71,7 +71,7 @@ export function TabBar({ items, active }: { items: TabItem[]; active: Route }) {
             { transform: tf(to, 0.98, 1.02), offset: 0.82 },
             { transform: tf(to) },
           ],
-      { duration: opts.lens ? 420 : ms, easing: 'cubic-bezier(.3,.7,.2,1)' },
+      { duration: opts.lens ? 260 : ms, easing: 'cubic-bezier(.3,.7,.2,1)' },
     );
     anim.current.onfinish = () => {
       if (lensRef.current) lensRef.current.dataset.lens = '';
@@ -162,7 +162,7 @@ export function TabBar({ items, active }: { items: TabItem[]; active: Route }) {
   return (
     <ul
       ref={listRef}
-      className="tab-list material-bar relative mx-auto flex max-w-md items-stretch gap-1 rounded-[30px] p-1.5 shadow-float ring-1 ring-white/[0.08]"
+      className="tab-list material-bar relative mx-auto flex max-w-md items-stretch gap-1 rounded-[30px] p-1.5 shadow-float"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -179,7 +179,6 @@ export function TabBar({ items, active }: { items: TabItem[]; active: Route }) {
               draggable={false}
               className={cx(
                 'tab-link press flex h-[52px] select-none flex-col items-center justify-center gap-[3px] rounded-[24px] text-[11px] font-semibold tracking-[-0.01em]',
-                !on && 'text-white/60 hover:text-white/80 contrast-more:text-white/90',
               )}
               onClick={(e) => {
                 e.preventDefault();

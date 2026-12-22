@@ -2,6 +2,7 @@ import { useRef, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowUp } from 'lucide-react';
 import { useCompactBar } from '../../hooks/useCompactBar';
+import { Lens, LensLabel } from '../ui/Lens';
 import { cx } from '../ui/primitives';
 
 /** Lo que «gotea» de la barra compacta: etiqueta amarilla con un dato útil de la sección. */
@@ -59,16 +60,18 @@ export function CompactBar({ headRef, title, children, drip }: { headRef: RefObj
 /** Pestañas en pequeño para la barra compacta (Cocina, Progreso, Entreno…). */
 export function MiniTabs<T extends string>({ items, value, onChange, label }: { items: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   return (
-    <div className="no-scrollbar -my-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1" role="group" aria-label={`${label} (barra compacta)`}>
+    <div className="lens-group no-scrollbar -my-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1" role="group" aria-label={`${label} (barra compacta)`}>
+      <Lens value={value} memory={`mini:${label}`} className="rounded-full bg-ink" />
       {items.map((t) => (
         <button
           key={t.value}
           type="button"
+          data-lens-item={t.value}
           onClick={() => onChange(t.value)}
           aria-current={value === t.value ? 'page' : undefined}
-          className={cx('press h-8 shrink-0 rounded-full px-3 text-[13px] font-semibold', value === t.value ? 'bg-ink text-[rgb(var(--head))]' : 'bg-surface2 text-ink2')}
+          className={cx('press h-8 shrink-0 rounded-full px-3 text-[13px] font-semibold', value === t.value ? 'text-[rgb(var(--head))]' : 'bg-surface2 text-ink2')}
         >
-          {t.label}
+          <LensLabel>{t.label}</LensLabel>
         </button>
       ))}
     </div>

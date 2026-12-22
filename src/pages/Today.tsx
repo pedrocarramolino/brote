@@ -1,3 +1,4 @@
+import { Lens } from '../components/ui/Lens';
 import { useMemo, useRef, useState } from 'react';
 import { Activity, ChevronLeft, ChevronRight, Flame, Footprints, Plus, Refrigerator, Scale } from 'lucide-react';
 import type { AppData, FoodLogEntry, ISODate, MealSlot, PlannedMeal, Recipe } from '../types';
@@ -360,7 +361,9 @@ const WEEK_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 function WeekStrip({ date, today, meals, slotsCount, onPick }: { date: ISODate; today: ISODate; meals: PlannedMeal[]; slotsCount: number; onPick: (d: ISODate) => void }) {
   const days = weekDates(startOfWeek(date));
   return (
-    <div className="head-fade mt-5 grid grid-cols-7 gap-1" role="group" aria-label="Días de la semana" data-week-strip>
+    <div className="lens-group head-fade mt-5 grid grid-cols-7 gap-1" role="group" aria-label="Días de la semana" data-week-strip>
+      <Lens value={String(days.indexOf(date))} part="dia" className="rounded-full bg-[rgb(var(--pick))]" />
+      <Lens value={String(days.indexOf(date))} part="numero" className="tile-raised rounded-[13px]" />
       {days.map((d, i) => {
         const on = d === date;
         const done = meals.filter((m) => m.date === d && m.status === 'hecha').length;
@@ -374,11 +377,12 @@ function WeekStrip({ date, today, meals, slotsCount, onPick }: { date: ISODate; 
             aria-label={`${WEEK_LABELS[i]} ${fromISO(d).getDate()}${d === today ? ' (hoy)' : ''}`}
             className="press flex flex-col items-center gap-1.5 rounded-[16px] py-1"
             data-week-day={d}
+            data-lens-item={String(i)}
           >
-            <span className={cx('rounded-full px-2 py-[3px] text-[11px] font-bold uppercase tracking-[0.06em]', on ? 'bg-[rgb(var(--pick))] text-white' : d === today ? 'text-[rgb(var(--pick))]' : 'text-ink3')}>
+            <span data-lens-part="dia" className={cx('lens-label rounded-full px-2 py-[3px] text-[11px] font-bold uppercase tracking-[0.06em]', on ? 'text-white' : d === today ? 'text-[rgb(var(--pick))]' : 'text-ink3')}>
               {WEEK_LABELS[i]}
             </span>
-            <span className={cx('tabular flex h-10 w-10 items-center justify-center rounded-[13px] text-[17px] font-bold', on ? 'tile-raised text-ink' : 'text-ink2')}>
+            <span data-lens-part="numero" className={cx('lens-label tabular flex h-10 w-10 items-center justify-center rounded-[13px] text-[17px] font-bold', on ? 'text-ink' : 'text-ink2')}>
               {fromISO(d).getDate()}
             </span>
             <span className={cx('h-1 w-1 rounded-full', full ? 'bg-accent' : done ? 'bg-ink3/50' : 'bg-transparent')} aria-hidden="true" />

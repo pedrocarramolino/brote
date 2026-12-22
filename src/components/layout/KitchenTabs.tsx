@@ -1,4 +1,5 @@
 import { navigate, type Route } from '../../lib/router';
+import { Lens, LensLabel } from '../ui/Lens';
 import { cx } from '../ui/primitives';
 import { MiniTabs } from './CompactBar';
 
@@ -11,24 +12,26 @@ const TABS: { route: Route; label: string }[] = [
 /** Subsecciones de Cocina: recetas, menú semanal y lista de la compra. */
 export function KitchenTabs({ active }: { active: Route }) {
   return (
-    <nav aria-label="Secciones de Cocina" className="-mx-4 -mt-3 mb-5 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] sm:mx-0 sm:px-0" data-kitchen-tabs>
+    <nav aria-label="Secciones de Cocina" className="lens-group -mx-4 -mt-4 mb-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:px-0" data-kitchen-tabs>
+      <Lens value={active} memory="cocina" className="rounded-full bg-[rgb(var(--tab-on))]" />
       {TABS.map((t) => (
         <a
           key={t.route}
           href={`#/${t.route}`}
           aria-current={active === t.route ? 'page' : undefined}
           data-kitchen-tab={t.route}
+          data-lens-item={t.route}
           onClick={(e) => {
             e.preventDefault();
             navigate(t.route);
             window.scrollTo({ top: 0 });
           }}
           className={cx(
-            'press inline-flex h-9 shrink-0 items-center rounded-full px-4 text-[14px] font-semibold transition-colors',
-            active === t.route ? 'bg-ink text-bg' : 'bg-surface/90 text-ink2 ring-1 ring-line hover:text-ink',
+            'press inline-flex h-9 shrink-0 items-center rounded-full px-4 text-[14px] font-semibold',
+            active === t.route ? 'bg-surface/90 !text-[rgb(var(--tab-on-ink))]' : 'bg-surface/90 text-ink2 ring-1 ring-line hover:text-ink',
           )}
         >
-          {t.label}
+          <LensLabel>{t.label}</LensLabel>
         </a>
       ))}
     </nav>

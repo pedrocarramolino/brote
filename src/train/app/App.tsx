@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Lens, LensLabel } from '../../components/ui/Lens';
 import { CompactBar, MiniTabs, type CompactDrip } from '../../components/layout/CompactBar';
 import { Dumbbell, Play } from 'lucide-react';
 import type { Settings } from '../db/types';
@@ -179,7 +180,8 @@ function Shell() {
       {!fullscreen && (
         <nav ref={navRef} className="dx-subnav island page-island" aria-label="Secciones de Entreno" data-train-nav>
           <p className="eyebrow">Entreno</p>
-          <div className="dx-subnav-row">
+          <div className="dx-subnav-row lens-group">
+            <Lens value={tab} memory="entreno" className="rounded-full bg-ink" />
             {TABS.map((t) => (
               <a
                 key={t.id}
@@ -187,12 +189,13 @@ function Shell() {
                 className={cx('dx-subnav-chip', tab === t.id && 'active')}
                 aria-current={tab === t.id ? 'page' : undefined}
                 data-train-tab={t.id}
+                data-lens-item={t.id}
                 onClick={(e) => {
                   e.preventDefault();
                   navigate(t.path);
                 }}
               >
-                {t.label}
+                <LensLabel>{t.label}</LensLabel>
               </a>
             ))}
             <a className="dx-subnav-chip" href="#/actividad" data-train-tab="actividad">

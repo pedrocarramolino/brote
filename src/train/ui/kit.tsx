@@ -1,3 +1,4 @@
+import { Lens, LensLabel } from '../../components/ui/Lens';
 import {
   Children,
   createContext,
@@ -265,17 +266,19 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div className={cx('segmented', className)} role="radiogroup" aria-label={label}>
+    <div className={cx('segmented lens-group', className)} role="radiogroup" aria-label={label}>
+      <Lens value={value} className="rounded-[9px] bg-[rgb(var(--raised))] shadow-[0_1px_3px_rgb(0_0_0/0.12)]" />
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           role="radio"
           aria-checked={o.value === value}
+          data-lens-item={o.value}
           className={cx('segment', o.value === value && 'active')}
           onClick={() => onChange(o.value)}
         >
-          {o.label}
+          <LensLabel>{o.label}</LensLabel>
         </button>
       ))}
     </div>

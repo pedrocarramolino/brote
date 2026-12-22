@@ -237,8 +237,12 @@ Pautas seguidas (las webs de la Fundación Dieta Mediterránea, AESAN y SENC no 
 - Viewport con `interactive-widget=resizes-content` (index.html): en Android el teclado encoge la página (las hojas con `dvh` quedan por encima del teclado, con sus botones visibles). Mientras se escribe en un campo de texto (pantallas táctiles) la barra de pestañas se oculta con `visibility`, y reaparece con 0,3 s de retraso para no robar el toque a un botón situado debajo de ella. iOS Safari ignora esta opción.
 
 ## Barra de pestañas con «lente» (TabBar.tsx)
-- La píldora activa es un elemento propio (`.tab-lens`) que viaja a la pestaña nueva con Web Animations (en el compositor, sale en el mismo toque, antes de pintar la página): crece hasta ×1,2 a mitad de camino, se vuelve una gota de cristal translúcida con borde iridiscente (`data-lens`) y se asienta con un leve aplastamiento. Se interrumpe desde donde esté.
-- Se puede agarrar la pestaña activa y arrastrarla por la barra (umbral 10 px, resistencia en los extremos); al soltar elige la pestaña hacia la que iba con la inercia del gesto.
-- Cada icono hace su gesto al activarse: Inicio salta, Cocina se balancea, Entreno levanta la pesa, Progreso dibuja su línea, Perfil asiente. El icono activo toma el color de la sección y la etiqueta cambia de color cuando llega la lente.
-- Oscuro: la píldora asentada es blanca al 14 % (la isla oscura no se distinguía de la barra). «Reducir movimiento»: sin viaje ni gestos.
-- Inspirado en un vídeo de referencia del usuario (solo el movimiento; iconos y estilo propios de Brote).
+- El dock sigue el modo: blanco translúcido en claro, negro translúcido en oscuro (variables `--dock*` en index.css).
+- La píldora activa es un elemento propio (`.tab-lens`) que viaja a la pestaña nueva con Web Animations (240–360 ms, sale en el mismo toque, antes de pintar la página): crece hasta ×1,2, se vuelve una gota de cristal (`data-lens`, sin borde de colores: el usuario pidió quitar el arcoíris) y se asienta. Se interrumpe desde donde esté.
+- Se puede agarrar la pestaña activa y arrastrarla por la barra (umbral 10 px, resistencia en los extremos, inercia al soltar).
+- Cada icono hace su gesto al activarse: Inicio salta, Cocina se balancea, Entreno levanta la pesa, Progreso dibuja su línea, Perfil asiente.
+
+## Lente y movimiento al tocar en toda la app
+- `Lens.tsx`: el fondo de la opción elegida es un único elemento que viaja entre opciones (hasta 340 ms). La usan `Segmented` (Brote y Entreno), las pestañas de Cocina y de Entreno, `MiniTabs`, la semana de Inicio (etiqueta y baldosa) y la minisemana. Uso: grupo con `lens-group`, `<Lens value>` como primer hijo, `data-lens-item` en cada opción y texto en `LensLabel` o `.lens-label`. `memory` recuerda la posición cuando el grupo se vuelve a montar al navegar. La opción elegida se desplaza a la vista si la fila tiene scroll.
+- `lib/tapMotion.ts`: un único oyente de clic (AppShell). El icono del botón pulsado rebota y lo que queda marcado (`aria-pressed`/`aria-checked`) salta. Usa `scale`, que no pisa `transform`.
+- Todo se desactiva con «Reducir movimiento».
