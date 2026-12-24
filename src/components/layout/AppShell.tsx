@@ -3,6 +3,7 @@ import { Activity, CalendarDays, ChartLine, ChefHat, Dumbbell, House, ShoppingBa
 import { navigate, tabOf, type Route } from '../../lib/router';
 import { useSwipeTabs } from '../../hooks/useSwipeTabs';
 import { cx } from '../ui/primitives';
+import { FoodDefs } from '../../features/plate/FoodArt';
 import { useStore } from '../../store/AppStore';
 import { Logo } from './Logo';
 import { CompactBar, type CompactDrip } from './CompactBar';
@@ -64,6 +65,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
   }, [route]);
   return (
     <div className="min-h-dvh lg:flex">
+      <FoodDefs />
       {/* Barra lateral (escritorio y iPad horizontal) */}
       <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-line/70 bg-surface/60 px-3 pb-4 pt-6 lg:flex">
         <div className="mb-6 flex items-center gap-2.5 px-3">

@@ -589,3 +589,9 @@ input[type='number'] { -moz-appearance: textfield; }
 .plate-label { animation: plate-label .32s cubic-bezier(.2,.9,.25,1) backwards; }
 @keyframes plate-label { from { transform: translateY(45%); filter: blur(4px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .plate-arc { transition: none; } .plate-label { animation: none; } }
+
+/* Miniatura del alimento en las listas */
+.food-thumb { flex: none; width: 46px; height: 46px; padding: 4px; border-radius: 14px; background: var(--food-tile); }
+:root { --food-tile: #ebebe4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --food-tile: #e4e4de; } }
+:root[data-theme="dark"] { --food-tile: #e4e4de; }

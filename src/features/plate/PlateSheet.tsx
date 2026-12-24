@@ -16,7 +16,7 @@ import { IngredientPicker } from '../dishes/DishEditor';
 import { CustomFoodForm } from '../log/CustomFoodForm';
 import { formatShort } from '../../lib/dates';
 import { n0, n1 } from '../../lib/format';
-import { FoodArt, FoodDefs } from './FoodArt';
+import { FoodArt } from './FoodArt';
 import { usePlateMotion, type Pose } from './usePlateMotion';
 
 interface Props { open: boolean; onClose: () => void; date: ISODate; dayLabel: string; slot: MealSlot }
@@ -344,7 +344,6 @@ function PlateInner({ onClose, date, dayLabel, slot: firstSlot }: Omit<Props, 'o
 
       {view === 'plate' && (
         <div ref={stage} className="relative flex h-full min-h-[430px] select-none flex-col" data-plate-stage>
-          <FoodDefs />
           <div className="flex shrink-0 items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex h-8 items-center gap-1.5 whitespace-nowrap text-[15px] font-medium text-ink2">
