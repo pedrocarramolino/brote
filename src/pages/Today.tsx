@@ -22,6 +22,7 @@ import { SwapSheet } from '../features/meals/SwapSheet';
 import { LogFoodSheet } from '../features/log/LogFoodSheet';
 import { DishEditor } from '../features/dishes/DishEditor';
 import { MealEntrySheet, SaveMealAsDishSheet } from '../features/log/MealNowSheets';
+import { PlateSheet } from '../features/plate/PlateSheet';
 import { QuickActions } from '../features/today/QuickActions';
 import { RecommendedRail } from '../features/meals/RecommendedRail';
 import { AddToPlanSheet } from '../features/meals/AddToPlanSheet';
@@ -61,6 +62,7 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
   const [swapMeal, setSwapMeal] = useState<PlannedMeal | null>(null);
   const [logSlot, setLogSlot] = useState<MealSlot | null>(null);
   const [snackOpen, setSnackOpen] = useState(false);
+  const [plateOpen, setPlateOpen] = useState(false);
   const [editLog, setEditLog] = useState<FoodLogEntry | null>(null);
   const [creatingDish, setCreatingDish] = useState<MealSlot | null>(null);
   const [dishToLog, setDishToLog] = useState<{ id: string; slot: MealSlot } | null>(null);
@@ -166,7 +168,7 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
           <NutritionSummary totals={totals} targets={data.profile.targets} burn={{ ...burn, onOpen: () => setBurnOpen(true) }} />
 
           <div className="mt-4">
-            <QuickActions onMeal={() => setMealNow({ slot: defaultSlot })} onFood={() => setLogSlot(defaultSlot)} onSnack={() => setSnackOpen(true)} />
+            <QuickActions onMeal={() => setMealNow({ slot: defaultSlot })} onPlate={() => setPlateOpen(true)} onFood={() => setLogSlot(defaultSlot)} onSnack={() => setSnackOpen(true)} />
           </div>
 
           {date >= today && (
@@ -333,6 +335,7 @@ export function TodayPage({ dateParam }: { dateParam: string | null }) {
         mealEntry={mealNow?.entry ?? null}
         onSaveMealAsDish={(id) => setSaveDishFor(id)}
       />
+      <PlateSheet open={plateOpen} onClose={() => setPlateOpen(false)} date={date} dayLabel={dayLabel} slot={isToday ? nextSlot(data, date) : defaultSlot} />
       <MealEntrySheet
         entry={mealDetail}
         onClose={() => setMealDetail(null)}

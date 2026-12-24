@@ -455,7 +455,7 @@ function Totals({ title, kcal, p, c, f, fiber, fiberOk, accent, data }: { title:
 const fmt = (v: number) => String(Math.round(v * 100) / 100).replace('.', ',');
 
 /** Buscador de ingredientes del creador de platos. */
-function IngredientPicker({ onPick, onCreate, onBack }: { onPick: (f: Food) => void; onCreate: () => void; onBack: () => void }) {
+export function IngredientPicker({ onPick, onCreate, onBack }: { onPick: (f: Food) => void; onCreate: () => void; onBack: () => void }) {
   const data = useData();
   const [q, setQ] = useState('');
   const { local: list } = useFoodSearch(data, q);

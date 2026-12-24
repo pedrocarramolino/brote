@@ -549,3 +549,43 @@ input[type='number'] { -moz-appearance: textfield; }
 @media (pointer: coarse) {
   :root:has(:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit']), textarea, select, [contenteditable='true']):focus) [data-tabbar] { visibility: hidden; transition-delay: 0s; }
 }
+
+/* ---------- «Monta tu plato» ---------- */
+/* el plato es de cerámica clara en los dos modos; el borde usa los verdes del modo claro para leerse igual */
+:root { --plate-1: #ffffff; --plate-2: #e4e4df; --plate-3: #d3d3cc; --plate-arc: #5f9a2a; --plate-arc-over: #2f5f1c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --plate-1: #f1f1ed; --plate-2: #dcdcd6; --plate-3: #c4c4bd; } }
+:root[data-theme="dark"] { --plate-1: #f1f1ed; --plate-2: #dcdcd6; --plate-3: #c4c4bd; }
+.plate-area { container-type: size; }
+.plate-fit { height: 100%; display: grid; place-items: center; }
+.plate {
+  position: relative; width: min(100cqw, 100cqh, 430px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 38% 28%, var(--plate-1) 0 40%, var(--plate-2) 100%);
+  box-shadow: 0 0 0 1px rgb(60 60 50 / .13), inset 0 0 0 1.5px rgb(255 255 255 / .8), inset 0 -3px 6px rgb(60 60 50 / .16), 0 2px 3px rgb(20 24 18 / .16), 0 18px 34px -14px rgb(20 24 18 / .42);
+}
+.plate-well {
+  position: absolute; inset: 13.5%; border-radius: 50%;
+  background: radial-gradient(circle at 56% 62%, var(--plate-1) 0 52%, var(--plate-2) 100%);
+  box-shadow: inset 5px 9px 16px -3px rgb(60 60 50 / .3), inset -3px -5px 10px rgb(255 255 255 / .9), 0 0 0 1px rgb(255 255 255 / .8);
+}
+.plate-track { stroke: var(--plate-3); }
+.plate-arc {
+  stroke: var(--plate-arc); fill: none; transform-origin: 100px 100px;
+  transition: stroke-dasharray .55s cubic-bezier(.2,.9,.25,1), transform .55s cubic-bezier(.2,.9,.25,1), opacity .25s ease;
+}
+.plate-arc-ya { stroke: #a3a89b; }
+.plate-arc-over { stroke: var(--plate-arc-over); }
+.plate-mini-base { fill: var(--plate-1); stroke: rgb(60 60 50 / .16); stroke-width: 3; }
+.plate-food {
+  position: absolute; left: 0; top: 0; border-radius: 50%; touch-action: none; cursor: grab;
+  transform-origin: 50% 50%; will-change: transform; -webkit-tap-highlight-color: transparent;
+}
+.plate-food:active { cursor: grabbing; }
+.plate-food:focus-visible { outline: 3px solid var(--plate-arc); outline-offset: -4px; }
+.plate-shadow { position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(closest-side, rgb(30 30 20 / .62) 45%, rgb(30 30 20 / 0)); }
+.plate-hollow {
+  display: block; width: min(100%, 50px); aspect-ratio: 1; border-radius: 50%; background: rgb(var(--ink) / .045);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / .1);
+}
+.plate-label { animation: plate-label .32s cubic-bezier(.2,.9,.25,1) backwards; }
+@keyframes plate-label { from { transform: translateY(45%); filter: blur(4px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .plate-arc { transition: none; } .plate-label { animation: none; } }
